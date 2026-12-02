@@ -13,6 +13,7 @@ Prompt descriptions below summarize the user requests visible in the project con
 | 2026-11-30 | Bootstrap a Java 21 / Spring Boot local application shell with status endpoint, tests, localhost binding, and contributor instructions. | Application shell and docs, commit `f1d9d89`. |
 | 2026-12-02 | Inspect current state; establish repository skills and Evidence Pack; perform CP1 Explain; do not implement or commit. | `.agents/skills/` and Evidence Pack; the earlier request explicitly left code/tests unchanged. |
 | 2026-12-02 | CP3 Test: establish the `.txt` scan contract with focused tests, correct lifecycle stage names, record evidence, and do not implement. | `TxtScanContractTest.java` and updated Evidence Pack; nine contract tests are expected red at the absent endpoint. |
+| 2026-12-02 | CP4 Fix: implement the agreed localhost `.txt` scan API, run detector/contract tests, review security and performance, update docs/evidence, and locally commit. | Scan endpoint, validation, five deterministic finding types, tests, and documentation completed; focused/full tests, package build, and localhost smoke check passed. Commit reference is added after commit. |
 
 ## Model and Reasoning Observability
 
@@ -40,3 +41,12 @@ Prompt descriptions below summarize the user requests visible in the project con
 - Tests assert the test fixture's bytes remain unchanged. The eventual endpoint receives bytes, not a filesystem path; this verifies no fixture mutation in the test and does not claim end-to-end browser file preservation.
 - These are new feature contract/acceptance tests, not legacy characterization tests. No scan behavior existed to characterize. No production classes, dependencies, or UI were added.
 - No owner approval is required for these routine decisions because they implement the already-approved local-only `.txt` scope and 5 MiB limit. Any shift to external processing, disk staging, supported formats, or original-file mutation remains outside this contract and needs owner direction.
+
+## CP4 Fix Implementation Decisions
+
+- The scan API is synchronous. The endpoint reads at most 5 MiB plus one byte, strictly decodes UTF-8, removes a single leading BOM, and discards request bytes/text when the response completes. It does not retain server scan state because this checkpoint has no follow-up review/redaction route. No file path is opened.
+- `web` owns the HTTP route and JSON error mapping; `scan` owns filename/content validation, decoding, orchestration, response projection, span locations, and bounded context; `detection` owns five independent deterministic rules. `storage` and `redaction` remain unimplemented.
+- Line columns count Unicode code points; spans remain UTF-16 code units to match Java string indices. CR, LF, and CRLF line endings are handled.
+- Private-key context is a fixed label; values longer than 96 UTF-16 units are summarized instead of copied into context. At most 1,000 findings are returned; excessive counts produce a safe 413 error.
+- The first email regex stalled on the repeated-letter 5 MiB fixture. It was replaced with an `@`-anchored parser with bounded local/domain lengths; the exact-boundary test then completed quickly.
+- Detector patterns are heuristic, not an exhaustive secret scanner. No owner approval or dependency addition was needed. The CP4 UI remains the existing home/status page; scan submission and finding rendering are outside this API implementation.

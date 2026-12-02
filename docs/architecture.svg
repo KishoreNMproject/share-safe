@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="title description">
-  <title id="title">ShareSafe MVP architecture</title>
-  <desc id="description">A local browser interface communicates with a Spring Boot application bound to 127.0.0.1. File content is processed in memory by the scan, detection, redaction, and storage modules. The original stays in the user's local filesystem and a sanitized copy is downloaded separately. No external service receives file contents.</desc>
+  <title id="title">ShareSafe MVP target architecture</title>
+  <desc id="description">Target architecture for ShareSafe. CP4 implements the localhost scan API and local detection rules. Browser scan submission, retained scan storage, redaction, and sanitized downloads remain planned. The application binds to 127.0.0.1; no external service receives file contents.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#52647a"/>
@@ -23,7 +23,7 @@
   </defs>
 
   <rect width="1440" height="960" fill="#f5f8fc"/>
-  <text x="56" y="60" class="title">ShareSafe | MVP architecture</text>
+  <text x="56" y="60" class="title">ShareSafe | MVP target architecture</text>
   <text x="56" y="89" class="subtitle">Java 21 · Spring Boot · Maven · HTML, CSS, vanilla JavaScript · JUnit</text>
   <rect x="1197" y="42" width="187" height="42" rx="21" fill="#e5f5ef" stroke="#9bd5c1"/>
   <circle cx="1220" cy="63" r="6" fill="#16856b"/>
@@ -40,7 +40,7 @@
   <path d="M78 220 Q78 238 96 238 H370 Q388 238 388 220" fill="#e8eef7"/>
   <circle cx="101" cy="209" r="5" fill="#9daec1"/><circle cx="119" cy="209" r="5" fill="#9daec1"/><circle cx="137" cy="209" r="5" fill="#9daec1"/>
   <text x="164" y="215" class="label">Browser UI</text>
-  <text x="103" y="265" class="small">Same-origin static interface</text>
+  <text x="103" y="265" class="small">Current UI: home/status · scan UI planned</text>
 
   <rect x="102" y="291" width="262" height="82" rx="12" fill="#f7f9fc" stroke="#d6e0eb"/>
   <circle cx="128" cy="319" r="14" fill="#e5f5ef"/><text x="124" y="324" font-size="14" font-weight="700" fill="#16856b">1</text>
@@ -71,31 +71,33 @@
   <text x="492" y="215" class="label" fill="#11664f">Sensitive data stays inside this local process</text>
   <text x="492" y="233" class="small">Bounded in-memory text and findings · no disk staging · no database</text>
 
-  <!-- planned modules -->
+  <!-- Current web/scan/detection modules and planned redaction/storage modules -->
   <rect x="482" y="272" width="260" height="90" rx="12" class="module"/>
   <text x="502" y="301" class="label">web</text>
-  <text x="502" y="325" class="body">HTTP routes · input validation</text>
-  <text x="502" y="345" class="body">API responses · download headers</text>
+  <text x="502" y="325" class="body">Home/status · local request checks</text>
+  <text x="502" y="345" class="body">POST /api/scans · safe JSON errors</text>
 
   <rect x="782" y="272" width="260" height="90" rx="12" class="module"/>
   <text x="802" y="301" class="label">scan</text>
-  <text x="802" y="325" class="body">Orchestration · scan lifecycle</text>
-  <text x="802" y="345" class="body">Expiry · capacity limits</text>
+  <text x="802" y="325" class="body">Bounded .txt validation · UTF-8</text>
+  <text x="802" y="345" class="body">Structured findings · no retention</text>
 
   <rect x="482" y="411" width="260" height="104" rx="12" fill="#eaf7f2" stroke="#8ccab2" stroke-width="1.5"/>
   <text x="502" y="440" class="label" fill="#11664f">detection</text>
-  <text x="502" y="465" class="body">Deterministic local rules</text>
-  <text x="502" y="487" class="body">Typed spans · no findings in logs</text>
+  <text x="502" y="465" class="body">Email · phone · credentials · tokens</text>
+  <text x="502" y="487" class="body">PEM keys · typed spans</text>
 
   <rect x="782" y="411" width="260" height="104" rx="12" fill="#eaf7f2" stroke="#8ccab2" stroke-width="1.5"/>
   <text x="802" y="440" class="label" fill="#11664f">redaction</text>
-  <text x="802" y="465" class="body">Validate selected finding IDs</text>
-  <text x="802" y="487" class="body">Create separate UTF-8 output</text>
+  <text x="802" y="461" class="small">Planned · not implemented in CP4</text>
+  <text x="802" y="485" class="body">Validate selected finding IDs</text>
+  <text x="802" y="504" class="body">Create separate UTF-8 output</text>
 
   <rect x="632" y="569" width="260" height="92" rx="12" class="module"/>
   <text x="652" y="598" class="label">storage</text>
-  <text x="652" y="622" class="body">Bounded process-local scan store</text>
-  <text x="652" y="644" class="body">In-memory only · no disk or database</text>
+  <text x="652" y="613" class="small">Planned · no scan store in CP4</text>
+  <text x="652" y="632" class="body">Future bounded process-local state</text>
+  <text x="652" y="651" class="body">No disk or database</text>
 
   <rect x="482" y="691" width="560" height="70" rx="12" fill="#f7f9fc" stroke="#d6e0eb"/>
   <text x="502" y="720" class="label">src/main/resources/static</text>

@@ -128,6 +128,79 @@ class TxtScanContractTest {
         }
     }
 
+    @Test
+    void spansUseUtf16OffsetsAndColumnsCountUnicodeCodePoints() throws Exception {
+        String text = "Hi 😀 alice@example.test\nNext bob@example.test";
+
+        MockHttpServletResponse response = scan("unicode.txt", text.getBytes(StandardCharsets.UTF_8));
+
+        assertEquals(200, response.getStatus());
+        JsonNode findings = objectMapper.readTree(response.getContentAsString()).path("findings");
+        assertEquals(2, findings.size());
+        assertEquals(6, findings.get(0).path("span").path("start").asInt());
+        assertEquals(24, findings.get(0).path("span").path("end").asInt());
+        assertEquals(1, findings.get(0).path("line").asInt());
+        assertEquals(6, findings.get(0).path("column").asInt());
+        assertEquals(2, findings.get(1).path("line").asInt());
+        assertEquals(6, findings.get(1).path("column").asInt());
+    }
+
+    @Test
+    void credentialAssignmentIsReportedAsAValueSpan() throws Exception {
+        String text = "password=synthetic-pass-123";
+
+        MockHttpServletResponse response = scan("credential.txt", text.getBytes(StandardCharsets.UTF_8));
+
+        JsonNode finding = objectMapper.readTree(response.getContentAsString()).path("findings").get(0);
+        assertEquals("CREDENTIAL", finding.path("type").asText());
+        assertEquals(text.indexOf("synthetic-pass-123"), finding.path("span").path("start").asInt());
+        assertEquals(text.length(), finding.path("span").path("end").asInt());
+    }
+
+    @Test
+    void likelyApiTokenIsDetected() throws Exception {
+        MockHttpServletResponse response = scan("token.txt",
+                "token=ghp_0123456789abcdefghijklmnopqrst".getBytes(StandardCharsets.UTF_8));
+
+        JsonNode findings = objectMapper.readTree(response.getContentAsString()).path("findings");
+        assertTrue(findings.toString().contains("API_TOKEN"));
+    }
+
+    @Test
+    void phoneLikeValueIsDetected() throws Exception {
+        MockHttpServletResponse response = scan("phone.txt",
+                "Call +1 (555) 010-2020".getBytes(StandardCharsets.UTF_8));
+
+        JsonNode findings = objectMapper.readTree(response.getContentAsString()).path("findings");
+        assertTrue(findings.toString().contains("PHONE"));
+    }
+
+    @Test
+    void privateKeyFindingDoesNotReturnKeyMaterialInContext() throws Exception {
+        String pem = "-----BEGIN PRIVATE KEY-----\nQUJDREVGR0hJSktMTU5PUA==\n-----END PRIVATE KEY-----";
+        MockHttpServletResponse response = scan("key.txt", pem.getBytes(StandardCharsets.UTF_8));
+
+        JsonNode finding = objectMapper.readTree(response.getContentAsString()).path("findings").get(0);
+        assertEquals("PRIVATE_KEY", finding.path("type").asText());
+        assertFalse(finding.path("context").asText().contains("QUJDREVGR0hJSktMTU5PUA=="));
+    }
+
+    @Test
+    void filenameContainingAPathIsRejectedWithoutEchoingIt() throws Exception {
+        String unsafeFilename = "..\\private.txt";
+        MockHttpServletResponse response = scan(unsafeFilename, "synthetic".getBytes(StandardCharsets.UTF_8));
+
+        assertError(response, 400, "INVALID_FILE_NAME");
+        assertFalse(response.getContentAsString().contains(unsafeFilename));
+    }
+
+    @Test
+    void excessiveFindingCountReturnsSafeError() throws Exception {
+        String text = "alice@example.test ".repeat(1_001);
+
+        assertError(scan("many.txt", text.getBytes(StandardCharsets.UTF_8)), 413, "TOO_MANY_FINDINGS");
+    }
+
     private MockHttpServletResponse scan(String filename, byte[] content) throws Exception {
         return mockMvc.perform(post("/api/scans")
                         .header("Host", "localhost")

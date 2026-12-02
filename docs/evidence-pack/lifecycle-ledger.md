@@ -7,11 +7,11 @@ The owner-confirmed lifecycle names and order are from the GFG x OpenAI workshop
 | 1 | Understand | `docs/requirements.md` records MVP scope and owner decisions; no formal stage rubric is available here. | Evidence recorded; completion not asserted. |
 | 2 | Plan | `docs/architecture.md`, `docs/security-and-privacy.md`, `docs/architecture.svg`, and `txt-scan-explain.md` document planned design. | Evidence recorded; completion not asserted. |
 | 3 | Set up | `pom.xml`, Java shell, localhost configuration, and four passing shell tests; bootstrap commit `f1d9d89`. | Shell setup evidenced; whole stage not asserted complete. |
-| 4 | Build | Application shell exists. The `.txt` scan feature is not implemented. | In progress. |
-| 5 | Test | Existing shell suite: 4 passed. CP3 adds 9 scan contract tests; all fail at the absent route (404). | In progress; CP3 test-first artifact recorded. |
-| 6 | Debug | Environment/test harness issues during CP3 were corrected; feature behavior has not been debugged because it is not implemented. | Partial evidence only. |
-| 7 | Review | No implementation review or release review for the scanning slice has occurred. | Not started. |
-| 8 | Ship | No scan release, sanitized-file demo, or final runnable feature evidence exists. | Not started. |
+| 4 | Build | CP4 implements bounded synchronous `.txt` scanning and five deterministic finding categories. | API slice built; overall stage not asserted complete. |
+| 5 | Test | CP3's 9 tests and 7 CP4 tests cover the scan contract. Focused scan tests: 16 passed; full suite: 20 passed; package build passed. | CP4 API tests verified; overall stage not asserted complete. |
+| 6 | Debug | The 5 MiB test exposed excessive backtracking in the first email pattern; replaced with an `@`-anchored bounded parser. Additional result-count and context bounds were added. | Corrected and retested. |
+| 7 | Review | Review checked decoding, BOM, Unicode offsets/columns, bounded reads, safe errors/context, local binding, original preservation, and unchanged dependencies. | CP4 source/docs review completed; project-wide review remains open. |
+| 8 | Ship | No scan release, browser scan UI, sanitized-file demo, or final runnable feature evidence exists. | Not started. |
 
 ## Workshop checkpoints (separate from lifecycle stages)
 
@@ -19,10 +19,10 @@ The owner-confirmed lifecycle names and order are from the GFG x OpenAI workshop
 | --- | --- | --- |
 | CP1 Explain | Complete as an explanation artifact | `txt-scan-explain.md`; no scan behavior implemented there. |
 | CP2 Diagram | Complete as a diagram artifact | `docs/architecture.svg`, aligned to `docs/architecture.md`. |
-| CP3 Test | Current checkpoint | `src/test/java/com/sharesafe/scan/TxtScanContractTest.java`; 9 intended contract tests currently fail because `/api/scans` is absent. |
-| CP4 Fix | Recommended next | Implement only the agreed contract needed by the tests, test-first; no redaction. |
+| CP3 Test | Complete | `TxtScanContractTest.java`; 9 tests were added before implementation and failed on the absent route. |
+| CP4 Fix | Complete | Endpoint, validation, five detection rules, 7 additional tests, docs, offline test/package verification, and localhost smoke check; no redaction. |
 | CP5 Pull Request | Not started | No PR or remote repository action. |
 
 ## Project evidence
 
-Product definition, diagram, and shell are in commit `f1d9d89`. CP3 tests and evidence are in commit `69218f7`. The Evidence Pack remains incomplete: no scanning implementation, redaction flow, release, or live feature demo is evidenced.
+Product definition, diagram, and shell are in commit `f1d9d89`. CP3 tests and evidence are in commit `69218f7`; the CP3 commit-reference update is `a0c2604`. CP4 code and evidence commit references will be added after commit. The Evidence Pack remains incomplete: no browser scan/review UI, redaction flow, release, or final demo is evidenced.

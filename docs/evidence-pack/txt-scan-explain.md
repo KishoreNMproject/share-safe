@@ -1,31 +1,32 @@
 # Explain Checkpoint: Local `.txt` Scanning and Structured Findings
 
-**Checkpoint result:** CP1 Explain artifact. No scanning/redaction code or tests were implemented in that checkpoint. CP3 Test has since defined the first contract and added acceptance tests.
+**Checkpoint result:** CP1 Explain artifact. No scanning/redaction code or tests were implemented in that checkpoint. CP3 defined the contract; CP4 now implements the local scan API. This note records the original Explain state plus the current module status below.
 
 ## Current Module Structure
 
-- `com.sharesafe.web`: implemented `StatusController`, `ApplicationStatus`, and `LocalRequestFilter`. It serves the static home page, `/api/status`, local Host/Origin checks, and security headers. It has no upload route.
-- `com.sharesafe.scan`: only `package-info.java`; orchestration and lifecycle are planned, with no class/interface yet.
-- `com.sharesafe.detection`: only `package-info.java`; no detector or finding type exists.
+- `com.sharesafe.web`: serves the static home page, `/api/status`, `POST /api/scans`, local Host/Origin checks, and security headers; scan validation errors use structured JSON.
+- `com.sharesafe.scan`: contains bounded request validation, strict UTF-8/BOM decoding, orchestration, typed result projection, and no retained scan content.
+- `com.sharesafe.detection`: contains deterministic email, phone-like, credential assignment, likely API token, and PEM private-key rules.
 - `com.sharesafe.storage`: only `package-info.java`; no in-memory scan store exists.
 - `com.sharesafe.redaction`: only `package-info.java`; redaction is outside the first scanning slice.
 - `src/main/resources/static`: current `index.html`, `styles.css`, and `app.js` show app identity/status only.
-- `src/test/java/com/sharesafe/ApplicationShellTest.java`: four shell integration tests for home page, status, loopback configuration/connectivity, and headers. No upload, decoder, detector, finding, or scan-state tests exist.
+- `src/test/java/com/sharesafe/ApplicationShellTest.java`: four shell integration tests for home page, status, loopback configuration/connectivity, and headers.
+- `src/test/java/com/sharesafe/scan/TxtScanContractTest.java`: CP3 acceptance tests plus CP4 unicode, category, path, and result-bound coverage.
 
 ## Smallest Suitable `.txt` Scan Boundary
 
 Use the existing `web` → `scan` → `detection` → `storage` boundaries, plus the static UI to select a `.txt` file and render the returned findings. The scan service should accept validated decoded text, call deterministic detectors, assign opaque IDs, and retain only the state needed for UI review under the architecture's four-scan / ten-minute in-memory bounds. `detection` should produce typed spans and metadata; `storage` should retain spans/text server-side. `web` validates the raw request and maps safe structured findings to JSON. The UI renders values and previews only through text nodes. Do not involve `redaction` or write any file in this first slice.
 
-At the time of this Explain checkpoint, no upload endpoint path or public JSON schema existed. CP3 Test has since proposed `/api/scans` and a JSON contract in `prompt-and-decisions.md`; it remains unimplemented and is not yet an architecture fact.
+At the time of this Explain checkpoint, no upload endpoint path or public JSON schema existed. CP3 established `/api/scans` and CP4 implemented it; the current contract is documented in `docs/txt-scanning.md`.
 
-## Proposed Data Flow
+## Current CP4 Data Flow and Unimplemented Follow-up
 
-1. User selects a `.txt` file with the browser file picker. The browser may give convenience feedback, but server checks are authoritative.
-2. Browser sends the raw bytes to the same-origin loopback app using the architecture's bounded raw-body approach and a safely encoded basename.
-3. `web` checks Host/Origin, extension, size (5 MiB maximum), NUL bytes, and strict UTF-8 decoding. Accept the documented optional UTF-8 BOM. Return clear errors without echoing contents. No multipart temp files or server-side file paths.
-4. `scan` creates a random scan ID and coordinates the in-memory store and detectors. `detection` applies deterministic rules and returns typed spans. `storage` retains original text plus server-side span/offset data and the displayable finding records only until expiry/eviction.
-5. Return JSON findings such as opaque ID, category, line/column, and minimal context. Do not expose content beyond what review needs or put sensitive text in URLs/logs. The browser creates the visible list with `textContent`.
-6. The first slice ends at reviewable structured findings. It does not redact or save a copy; the user's original remains untouched and no content leaves the local process/browser.
+1. A same-origin client submits raw bytes to `POST /api/scans` with `application/octet-stream` and a plain `.txt` basename in `X-File-Name`. The static UI does not yet submit scans.
+2. `web` applies the existing Host/Origin filter. `scan` checks content type and filename, rejects a declared oversized body early, and reads at most 5 MiB plus one byte for unknown/chunked lengths.
+3. `scan` rejects empty content, strips one leading UTF-8 BOM, decodes strictly, and rejects malformed UTF-8 or NUL. It does not create a temp file or open a local path.
+4. `detection` runs the email, phone-like, credential assignment, API token, and PEM private-key rules. `scan` sorts results, creates opaque UUIDs and spans/locations, minimizes context, then serializes JSON. It retains no request text or scan state after the response.
+5. Errors contain a fixed code/message and do not echo bytes or filename. The endpoint is local only; the original filesystem object is never opened or changed.
+6. A browser findings UI, retained scan state for review, `storage`, redaction, and sanitized export remain planned. If later work retains scan content for those flows, enforce the architecture's expiry/capacity bounds and update this data flow before implementation.
 
 ## Existing Tests and Test-First Needs
 
@@ -38,7 +39,7 @@ The detector's current planned categories come from `docs/requirements.md`: emai
 - Bind only to `127.0.0.1`; preserve Host/Origin checks and CORS-disabled behavior.
 - Enforce the byte limit before fully buffering; reject unsupported extension, NUL, invalid UTF-8, and oversized bodies with safe actionable errors.
 - Do not persist text, write to original paths, log findings, use telemetry, or send file data to external/AI services.
-- Keep scan data in bounded process memory with 10-minute idle expiry and a four-scan target. Consider concurrent request/body memory, not just retained scan count.
+- The CP4 scan API retains no scan content after its response. If a later review/redaction flow adds retained state, keep it in bounded process memory with the planned 10-minute idle expiry and four-scan target. Consider concurrent request/body memory, not just retained scan count.
 - Minimize and safely text-render preview snippets. A scan report is sensitive too.
 - Tests should verify rejected requests do not create scan state and that error messages never contain fixture values.
 
@@ -48,4 +49,4 @@ The first slice uses existing `web`, `scan`, `detection`, and `storage` modules 
 
 ## Recommended Next Checkpoint
 
-Proceed to **CP4 Fix**. Implement the smallest localhost `POST /api/scans` path needed to satisfy the CP3 contract: `.txt`/size/UTF-8/BOM/NUL validation, deterministic synthetic email finding with the documented span/line/column/context response, and safe JSON errors. Keep processing in memory and local; preserve originals; do not add redaction, disk staging, external calls, dependencies, or new UI behavior. Use the existing tests as acceptance tests, add focused unit tests only as needed, and review the architecture diagram if the implementation changes the documented module or data flow. The lifecycle stages (Understand through Ship) remain separate from CP1–CP5 checkpoints.
+CP4 is complete once focused and full tests, package verification, source review, and the local commit are evidenced. The next lifecycle stage is **Review** for the overall project; do not claim **CP5 Pull Request** is complete. The scan UI, in-memory review lifecycle, redaction, and sanitized export remain future work. Any future scan UI must render returned text via `textContent` and preserve the localhost-only boundary.

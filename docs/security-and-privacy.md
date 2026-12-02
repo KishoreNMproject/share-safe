@@ -1,5 +1,9 @@
 # ShareSafe Security and Privacy
 
+## Current Implementation Boundary (CP4)
+
+The current `POST /api/scans` endpoint processes one `.txt` request synchronously, reads no more than 5 MiB plus one byte, and discards the request bytes and decoded text after responding. It does not write to disk, retain a scan record, call an external service, or implement redaction. The bounded in-memory scan store described below is a future requirement for a later review/redaction flow, not current behavior.
+
 ## Security Goals
 
 ShareSafe scans files on the user's Windows computer, shows findings for user review, and returns a separate sanitized download. File content, findings, and sanitized content stay within the local process and the user's browser. The application makes no external service calls. It never modifies the selected original.

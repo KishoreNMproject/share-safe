@@ -1,5 +1,26 @@
 # Verification and Artifact Log
 
+## CP4 Fix Checkpoint (2026-12-02)
+
+| Command / check | Observed result |
+| --- | --- |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" -Dtest=TxtScanContractTest test` before implementation | Failed as expected: the 9 CP3 tests received 404 because `POST /api/scans` was absent. |
+| First focused test run after implementation | The 5 MiB repeated-letter case took too long under the initial backtracking email regex. The test process was stopped. Email detection was replaced with a bounded `@`-anchored parser; the unchanged size-boundary test then completed quickly. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" -Dtest=TxtScanContractTest test` | Passed: 16 tests, 0 failures/errors/skips. Includes the 9 CP3 tests and 7 CP4 cases. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` | Passed: 20 total tests, 0 failures/errors/skips (4 shell and 16 scan tests). |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package` | Passed offline: 20 tests and executable `target/sharesafe-0.1.0-SNAPSHOT.jar` packaged/repackaged. No dependencies downloaded. |
+| Run packaged JAR and GET `http://127.0.0.1:8080/api/status` | HTTP 200, `UP`. |
+| POST synthetic octet-stream text to `http://127.0.0.1:8080/api/scans` | HTTP 200; response contained one `EMAIL` finding. Output was inspected for status/count/type only; the fixture value was not recorded. |
+| `netstat -ano -p tcp` while packaged JAR ran | Listener showed `127.0.0.1:8080` in `LISTENING`; after Ctrl+C, no listener or application process remained. |
+| Runtime/application log review | Only framework startup and servlet initialization appeared; no submitted text, finding value, or filename was logged. |
+| First hidden-process smoke orchestration | The process started, but the combined script did not return its assertion output. Repeated as separate foreground launch and localhost request commands; those completed with the results above. |
+| `git diff --cached --check` | Passed: no whitespace errors in staged changes. |
+| Parse `docs/architecture.svg` as XML | Passed. |
+| `rg -n "log\.|Logger|RestTemplate|WebClient|https?://" src/main/java/com/sharesafe/detection src/main/java/com/sharesafe/scan src/main/java/com/sharesafe/web` | No matches: scan/detection/web implementation contains no logger or outbound HTTP client/URL. |
+| Final `git status --short --branch` before commit | Only intended CP4 code, tests, and documentation were staged; no `data/db.json` change. |
+
+An initial sandboxed Maven attempt could not access the cached Byte Buddy agent JAR. Offline retries with approved access to the local Maven cache succeeded; no network or remote repository was used. Mockito/JDK dynamic-agent warnings appeared during tests but did not affect results. The private-key context test confirms the synthetic PEM body is not returned in finding context. No `data/db.json` file was modified.
+
 ## Bootstrap Evidence (2026-11-30, prior Codex session)
 
 The following is retained from the project conversation and locally inspectable build artifacts; it was not rerun during the current preparation checkpoint.
@@ -49,4 +70,4 @@ The nine tests cover supported typed finding and span, BOM offset handling, empt
 
 ## Final Release / Demo
 
-**Not evidenced.** The local shell has a prior reported smoke run, but no `.txt` scanning release, sanitized-file demo, release artifact receipt, or retained recording exists. Do not mark this complete until generated and inspected.
+**Not complete.** The CP4 packaged JAR passed a localhost status and scan API smoke check. There is no browser scan/review UI, sanitized-file flow, final release receipt, or retained demo recording.

@@ -4,7 +4,7 @@ ShareSafe — “Inspect. Sanitize. Share with confidence.” — is a local-fir
 
 ## Approved Stack and Project Map
 
-The stack is Java 21, Spring Boot 3.5.7, Maven, HTML, CSS, vanilla JavaScript, and JUnit 5. The app binds to `127.0.0.1:8080` and processes files locally. `com.sharesafe.web` contains the home/status routes, local request checks, and security headers. `com.sharesafe.scan`, `detection`, `redaction`, and `storage` are package placeholders; do not treat their planned behavior as implemented. The UI is in `src/main/resources/static`; shell tests are under `src/test/java`. Update this map as modules are implemented.
+The stack is Java 21, Spring Boot 3.5.7, Maven, HTML, CSS, vanilla JavaScript, and JUnit 5. The app binds to `127.0.0.1:8080` and processes files locally. `com.sharesafe.web` contains home/status routes, local request checks, security headers, and `POST /api/scans`. `com.sharesafe.scan` validates and strictly decodes bounded `.txt` input and returns structured findings. `com.sharesafe.detection` contains deterministic email, phone-like, credential-assignment, API-token, and PEM private-key rules. `com.sharesafe.storage` and `redaction` remain placeholders; scan content is not retained and redaction is not implemented. The UI in `src/main/resources/static` remains home/status only. Tests are under `src/test/java`.
 
 ## Build, Run, and Verification
 
