@@ -29,6 +29,10 @@ The following is retained from the project conversation and locally inspectable 
 
 The nine tests cover supported typed finding and span, BOM offset handling, empty input, malformed UTF-8, NUL, unsupported extension, exact size limit, oversized input, and unchanged synthetic source fixture. They are contract tests, not characterization tests. Test suite is intentionally not green until CP4 Fix.
 
+| Git evidence | Observed result |
+| --- | --- |
+| `69218f7a31e57e2d05faa62bed47f7de9bcd53cf` | Local commit `Add CP3 text scan contract tests` contains the CP3 tests, skills, and Evidence Pack updates. No push was performed. |
+
 ## Prior Preparation Checkpoint (2026-12-02)
 
 | Command / check | Observed result |

@@ -25,4 +25,4 @@ The owner-confirmed lifecycle names and order are from the GFG x OpenAI workshop
 
 ## Project evidence
 
-Product definition, diagram, and shell are in commit `f1d9d89`. The Evidence Pack remains incomplete: no scanning implementation, redaction flow, release, or live feature demo is evidenced.
+Product definition, diagram, and shell are in commit `f1d9d89`. CP3 tests and evidence are in commit `69218f7`. The Evidence Pack remains incomplete: no scanning implementation, redaction flow, release, or live feature demo is evidenced.
