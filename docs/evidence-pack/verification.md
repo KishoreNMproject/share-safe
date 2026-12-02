@@ -15,6 +15,7 @@
 | Runtime/application log review | Only framework startup and servlet initialization appeared; no submitted text, finding value, or filename was logged. |
 | First hidden-process smoke orchestration | The process started, but the combined script did not return its assertion output. Repeated as separate foreground launch and localhost request commands; those completed with the results above. |
 | `git diff --cached --check` | Passed: no whitespace errors in staged changes. |
+| `405ee92dc64a09716044f2bad9923393b1f360c1` | Local commit `Implement local TXT scanning` contains the CP4 implementation, tests, and documentation. No push was performed. |
 | Parse `docs/architecture.svg` as XML | Passed. |
 | `rg -n "log\.|Logger|RestTemplate|WebClient|https?://" src/main/java/com/sharesafe/detection src/main/java/com/sharesafe/scan src/main/java/com/sharesafe/web` | No matches: scan/detection/web implementation contains no logger or outbound HTTP client/URL. |
 | Final `git status --short --branch` before commit | Only intended CP4 code, tests, and documentation were staged; no `data/db.json` change. |

@@ -25,4 +25,4 @@ The owner-confirmed lifecycle names and order are from the GFG x OpenAI workshop
 
 ## Project evidence
 
-Product definition, diagram, and shell are in commit `f1d9d89`. CP3 tests and evidence are in commit `69218f7`; the CP3 commit-reference update is `a0c2604`. CP4 code and evidence commit references will be added after commit. The Evidence Pack remains incomplete: no browser scan/review UI, redaction flow, release, or final demo is evidenced.
+Product definition, diagram, and shell are in commit `f1d9d89`. CP3 tests and evidence are in commit `69218f7`; the CP3 commit-reference update is `a0c2604`. CP4 implementation is in `405ee92`; this CP4 commit-reference update is recorded separately. The Evidence Pack remains incomplete: no browser scan/review UI, redaction flow, release, or final demo is evidenced.

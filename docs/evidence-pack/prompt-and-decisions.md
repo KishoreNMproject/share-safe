@@ -13,7 +13,7 @@ Prompt descriptions below summarize the user requests visible in the project con
 | 2026-11-30 | Bootstrap a Java 21 / Spring Boot local application shell with status endpoint, tests, localhost binding, and contributor instructions. | Application shell and docs, commit `f1d9d89`. |
 | 2026-12-02 | Inspect current state; establish repository skills and Evidence Pack; perform CP1 Explain; do not implement or commit. | `.agents/skills/` and Evidence Pack; the earlier request explicitly left code/tests unchanged. |
 | 2026-12-02 | CP3 Test: establish the `.txt` scan contract with focused tests, correct lifecycle stage names, record evidence, and do not implement. | `TxtScanContractTest.java` and updated Evidence Pack; nine contract tests are expected red at the absent endpoint. |
-| 2026-12-02 | CP4 Fix: implement the agreed localhost `.txt` scan API, run detector/contract tests, review security and performance, update docs/evidence, and locally commit. | Scan endpoint, validation, five deterministic finding types, tests, and documentation completed; focused/full tests, package build, and localhost smoke check passed. Commit reference is added after commit. |
+| 2026-12-02 | CP4 Fix: implement the agreed localhost `.txt` scan API, run detector/contract tests, review security and performance, update docs/evidence, and locally commit. | Scan endpoint, validation, five deterministic finding types, tests, and documentation completed; focused/full tests, package build, localhost smoke check passed; implementation commit `405ee92`. |
 
 ## Model and Reasoning Observability
 

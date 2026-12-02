@@ -13,7 +13,7 @@
 ## Current State
 
 - Branch: `main`; the working tree was clean before this CP3 task. CP3 artifacts are recorded in this pack and the local Git history.
-- Latest completed code checkpoint: CP4 local scan API (commit reference added after commit); CP3 test commit `69218f7`; bootstrap commit `f1d9d89`.
+- Latest completed code checkpoint: CP4 local scan API commit `405ee92`; CP3 test commit `69218f7`; bootstrap commit `f1d9d89`.
 - Application: Java 21 / Spring Boot 3.5.7 / Maven, local web UI/status route, and `POST /api/scans` with deterministic findings. The UI does not yet submit scans; redaction is not implemented.
 - Lifecycle stages: **Understand, Plan, Set up, Build, Test, Debug, Review, Ship**, in that order. The owner supplied these from the workshop recap for `Day One on a Legacy Codebase.pdf`; the PDF itself was not found in the repository. These are distinct from checkpoints CP1 Explain, CP2 Diagram, CP3 Test, CP4 Fix, CP5 Pull Request.
 - CP3 Test: completed and locally committed; its nine new contract tests were initially red because the endpoint did not exist.
