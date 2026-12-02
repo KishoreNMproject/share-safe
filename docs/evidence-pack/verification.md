@@ -23,6 +23,8 @@
 
 Review corrected exact media-type validation and outdated home-page text. Documentation now distinguishes the CP4 scan API from planned browser scan/review, storage, redaction, and sanitized export. Model identifier and reasoning effort were not exposed in this session and are not claimed.
 
+| `862b9ac170f6e9fa64795aac7253da1fadf2f669` | Local review, README, and Evidence Pack commit. No push or pull request was created. |
+
 ## CP4 Fix Checkpoint (2026-12-02)
 
 | Command / check | Observed result |

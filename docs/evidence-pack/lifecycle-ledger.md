@@ -27,4 +27,4 @@ The lifecycle stage **Review** is distinct from CP5. Review is complete; CP5 rem
 
 ## Project evidence
 
-Product definition, diagram, and shell are in commit `f1d9d89`. CP3 tests and evidence are in commit `69218f7`; the CP3 commit-reference update is `a0c2604`. CP4 implementation is in `405ee92`, followed by the CP4 evidence update `b266b54`. Review/README commit references will be recorded after this task's local commit. The Evidence Pack remains incomplete: no browser scan/review UI, redaction flow, release, or final demo is evidenced.
+Product definition, diagram, and shell are in commit `f1d9d89`. CP3 tests and evidence are in commit `69218f7`; the CP3 commit-reference update is `a0c2604`. CP4 implementation is in `405ee92`, followed by the CP4 evidence update `b266b54`. Review, README, and evidence updates are in `862b9ac`. The Evidence Pack remains incomplete: no browser scan/review UI, redaction flow, release, or final demo is evidenced.
