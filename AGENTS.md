@@ -10,6 +10,17 @@ The stack is Java 21, Spring Boot 3.5.7, Maven, HTML, CSS, vanilla JavaScript, a
 
 In this Windows environment, Java reports `user.home` as `C:\`, so use `-Dmaven.repo.local=$env:USERPROFILE\.m2\repository` to use the existing user Maven cache. Run `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` for automated tests, `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package` to test and package the executable JAR, and `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" spring-boot:run` for local development. Open `http://127.0.0.1:8080/`; check `http://127.0.0.1:8080/api/status` for application status.
 
+## Codex Skills and Checkpoints
+
+Repository skills live in `.agents/skills/`:
+
+- `sharesafe-sdlc-checkpoints`: mandatory before feature work; follow verified workshop order and stop at the requested checkpoint.
+- `sharesafe-java-tdd`: mandatory for Java behavior or test changes.
+- `sharesafe-secure-file-processing`: mandatory for handling files, findings, or sanitized output.
+- `sharesafe-evidence-pack`: mandatory at each checkpoint and for test, build, runtime, and release evidence.
+
+Do not implement a feature before its required workshop checkpoints and owner approvals. The owner-confirmed lifecycle stages are Understand, Plan, Set up, Build, Test, Debug, Review, and Ship, sourced from the workshop recap for `Day One on a Legacy Codebase.pdf`. These are distinct from checkpoints CP1 Explain, CP2 Diagram, CP3 Test, CP4 Fix, and CP5 Pull Request. Start new behavior with tests before implementation, and work one module at a time.
+
 ## Engineering Discipline
 
 - Start with characterization tests when changing existing behavior and suitable behavior is not already captured by tests.
@@ -17,7 +28,11 @@ In this Windows environment, Java reports `user.home` as `C:\`, so use `-Dmaven.
 - Never modify `data/db.json`, if that path is introduced.
 - The project owner has approved only the foundational dependencies documented in `docs/architecture.md` for initial bootstrap. Do not add any other dependency without explicit owner approval. After bootstrap, approval is required for every new dependency.
 - Never overwrite, alter, or delete a user's original file. Write sanitized results as separate copies and make the output destination clear.
+- Keep all scanned bytes and findings local; never send them to external services, including AI services.
+- Always add every new or modified project file to Git and make a local commit for each change set. Never push unless explicitly asked.
 
 ## Agent and Privacy Rules
 
 Codex must perform development tasks, and GPT models only may be used. Process files locally. Do not upload, transmit, or expose scanned files, extracted content, or sensitive findings to external services, including for AI processing. Keep logs and test fixtures free of real sensitive data.
+
+Maintain `docs/evidence-pack/` as work progresses. Record prompt purpose, decisions/approvals, commands and actual results, tests, artifacts, commits, failures, and remaining work. Record the active model or reasoning effort only when directly observable; never infer them or claim unverified test or completion evidence.

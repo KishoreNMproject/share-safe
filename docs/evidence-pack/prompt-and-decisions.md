@@ -1,0 +1,42 @@
+# Prompt and Decision Log
+
+Prompt descriptions below summarize the user requests visible in the project conversation; they are not verbatim transcripts. Dates are local project dates where exposed.
+
+## Prompts
+
+| Date | Prompt / purpose | Resulting evidence |
+| --- | --- | --- |
+| 2026-11-30 | Read-only initialization request: inspect the empty workspace, tools, versions, and instructions without modifying files. | Inspection result informed initial repository setup; no artifact. |
+| 2026-11-30 | Create a concise contributor guide for the new repository. | Initial `AGENTS.md`, later updated for the approved stack/bootstrap and current workflow. |
+| 2026-11-30 | Define the MVP product requirements, dependencies, architecture, data flow, threat model, tests, and risks. | `docs/requirements.md`, `docs/architecture.md`, `docs/security-and-privacy.md`. |
+| 2026-11-30 | Create the ShareSafe architecture diagram from the approved architecture. | `docs/architecture.svg`. |
+| 2026-11-30 | Bootstrap a Java 21 / Spring Boot local application shell with status endpoint, tests, localhost binding, and contributor instructions. | Application shell and docs, commit `f1d9d89`. |
+| 2026-12-02 | Inspect current state; establish repository skills and Evidence Pack; perform CP1 Explain; do not implement or commit. | `.agents/skills/` and Evidence Pack; the earlier request explicitly left code/tests unchanged. |
+| 2026-12-02 | CP3 Test: establish the `.txt` scan contract with focused tests, correct lifecycle stage names, record evidence, and do not implement. | `TxtScanContractTest.java` and updated Evidence Pack; nine contract tests are expected red at the absent endpoint. |
+
+## Model and Reasoning Observability
+
+- Agent: Codex, as required by the project owner.
+- The exact active model identifier is not exposed in this task context. Do not record a specific GPT model as active.
+- Reasoning effort is not exposed. No effort level is claimed.
+- Project policy: use GPT models only. This is an instruction, not evidence of a particular runtime model selection.
+
+## Owner Decisions and Approvals
+
+- Owner-approved product direction: localhost development/completion is acceptable; first feature is `.txt` only; preserve originals; do not transmit scanned content; return structured findings for UI display; Codex is primary and GPT models only; follow the workshop checkpoint workflow.
+- Previously approved stack: Java 21, Spring Boot, Maven, HTML, CSS, vanilla JavaScript, and JUnit. Spring Boot 3.5.7 was selected for the bootstrap and recorded in `docs/architecture.md`; the earlier architecture text did not itself pin a release.
+- Bootstrap dependency set: only the two starter dependencies in `docs/architecture.md`; Maven Central artifact access was approved for missing test/package tooling during bootstrap.
+- The earlier preparation task explicitly prohibited committing; its changes remained pending. The current CP3 request follows the standing `AGENTS.md` policy to commit project changes locally; no push is authorized or planned.
+
+## Agent Proposals / Open Decisions
+
+- Owner-confirmed lifecycle stages are Understand, Plan, Set up, Build, Test, Debug, Review, Ship, sourced by the owner from `Day One on a Legacy Codebase.pdf`. The PDF is not present in the repository. The separate checkpoints are CP1 Explain, CP2 Diagram, CP3 Test, CP4 Fix, CP5 Pull Request.
+
+## CP3 Test Contract and Decisions
+
+- Request: `POST /api/scans`, raw `application/octet-stream` body, filename in `X-File-Name`; only a `.txt` basename is accepted. This is a proposed contract tested at the application boundary, not an existing endpoint.
+- Successful response: JSON with opaque `scanId` and `findings`; each finding has opaque `id`, `type`, zero-based/end-exclusive UTF-16 `span.start`/`span.end`, one-based line and column, and a minimal context string. Synthetic email detection establishes a focused typed-finding example.
+- Input contract: maximum 5 MiB inclusive; non-empty strict UTF-8; accept and remove a leading UTF-8 BOM before offsets; reject malformed UTF-8 and NUL. Expected errors use JSON `code` and nonblank safe `message` with HTTP 400/413/415 as appropriate.
+- Tests assert the test fixture's bytes remain unchanged. The eventual endpoint receives bytes, not a filesystem path; this verifies no fixture mutation in the test and does not claim end-to-end browser file preservation.
+- These are new feature contract/acceptance tests, not legacy characterization tests. No scan behavior existed to characterize. No production classes, dependencies, or UI were added.
+- No owner approval is required for these routine decisions because they implement the already-approved local-only `.txt` scope and 5 MiB limit. Any shift to external processing, disk staging, supported formats, or original-file mutation remains outside this contract and needs owner direction.
