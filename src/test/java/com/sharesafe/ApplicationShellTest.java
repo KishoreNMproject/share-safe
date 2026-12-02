@@ -45,6 +45,8 @@ class ApplicationShellTest {
         assertNotNull(response.getBody());
         assertTrue(response.getBody().contains("ShareSafe"));
         assertTrue(response.getBody().contains("Inspect. Sanitize. Share with confidence."));
+        assertTrue(response.getBody().contains("The scan API is available locally."));
+        assertTrue(response.getBody().contains("Browser scanning and redaction are not yet available."));
     }
 
     @Test

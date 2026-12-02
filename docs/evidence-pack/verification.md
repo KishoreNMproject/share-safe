@@ -1,5 +1,28 @@
 # Verification and Artifact Log
 
+## Review Lifecycle Stage (2026-12-02)
+
+| Command / check | Observed result |
+| --- | --- |
+| `java -version` | OpenJDK 21.0.4 LTS (BellSoft Liberica). |
+| `mvn -version` | Apache Maven 3.9.11; Java runtime 21.0.4; Windows 11 x64. |
+| `Test-Path mvnw`, `Test-Path mvnw.cmd`, `Test-Path README.md` before edits | All returned `False`: no wrapper and no root README existed. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" -Dtest=TxtScanContractTest#wildcardContentTypeIsRejected test` before the fix | Failed as expected: wildcard `application/*` was accepted with HTTP 200 rather than rejected with 415. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" -Dtest=ApplicationShellTest#homePageIdentifiesShareSafe test` before the copy fix | Failed because the page did not state that API scanning works while browser scanning/redaction are unavailable. |
+| README focused scanner command: `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" -Dtest=TxtScanContractTest test` | Passed: 17 scanner tests, 0 failures/errors/skips. The offline equivalent also passed. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" -Dtest=ApplicationShellTest#homePageIdentifiesShareSafe test` after copy fix | Passed: 1 focused shell test. |
+| README full suite command: `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` | Passed: 21 tests, 0 failures/errors/skips (4 shell and 17 scanner). |
+| README package command: `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package` | Passed: 21 tests and executable `target/sharesafe-0.1.0-SNAPSHOT.jar` packaged. |
+| README development command: `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" spring-boot:run` | Started successfully and listened on port 8080; stopped with Ctrl+C. No listener remained. |
+| README PowerShell status and scan examples | Passed against localhost: status was `UP`; synthetic `.txt` request returned one `EMAIL` finding with span 8..24. |
+| README `curl.exe` example | Passed against localhost and returned one `EMAIL` finding. |
+| README packaged-JAR command `java -jar .\target\sharesafe-0.1.0-SNAPSHOT.jar` | Started successfully; status/API checks passed; `netstat` showed `127.0.0.1:8080`; Ctrl+C stopped it and cleared the listener. |
+| Runtime logs / examples | Only framework startup/servlet initialization appeared. Synthetic request data was not printed in evidence. No external endpoint was contacted. |
+| `git diff --check` / `git diff --cached --check` | Passed for the review changes; no whitespace errors. |
+| `data/db.json` and sensitive values | No `data/db.json` change. README uses only the reserved `.test` domain; detector fixtures use synthetic placeholder values, not real secrets or personal data. |
+
+Review corrected exact media-type validation and outdated home-page text. Documentation now distinguishes the CP4 scan API from planned browser scan/review, storage, redaction, and sanitized export. Model identifier and reasoning effort were not exposed in this session and are not claimed.
+
 ## CP4 Fix Checkpoint (2026-12-02)
 
 | Command / check | Observed result |

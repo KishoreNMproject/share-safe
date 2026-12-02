@@ -3,6 +3,8 @@
 **Product:** ShareSafe — “Inspect. Sanitize. Share with confidence.”  
 **Purpose:** A local-first Windows web application for finding likely sensitive text, letting the user review and select findings, and downloading a sanitized copy. This MVP is an assistive scanner, not a guarantee that a file is safe to publish.
 
+These are the approved MVP target requirements. The current implementation is narrower: it provides a localhost `.txt` scanning API with structured findings, but no browser scan/review UI, scan-state retention, redaction, or sanitized download.
+
 ## Scope and Assumptions
 
 - Run the application on the user's Windows computer, bound only to IPv4 loopback (`127.0.0.1`). The interface and file data must not be reachable from other computers or sent to external services.

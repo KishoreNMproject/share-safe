@@ -14,6 +14,7 @@ Prompt descriptions below summarize the user requests visible in the project con
 | 2026-12-02 | Inspect current state; establish repository skills and Evidence Pack; perform CP1 Explain; do not implement or commit. | `.agents/skills/` and Evidence Pack; the earlier request explicitly left code/tests unchanged. |
 | 2026-12-02 | CP3 Test: establish the `.txt` scan contract with focused tests, correct lifecycle stage names, record evidence, and do not implement. | `TxtScanContractTest.java` and updated Evidence Pack; nine contract tests are expected red at the absent endpoint. |
 | 2026-12-02 | CP4 Fix: implement the agreed localhost `.txt` scan API, run detector/contract tests, review security and performance, update docs/evidence, and locally commit. | Scan endpoint, validation, five deterministic finding types, tests, and documentation completed; focused/full tests, package build, localhost smoke check passed; implementation commit `405ee92`. |
+| 2026-12-02 | Review lifecycle task: inspect the full project, complete the root README, verify instructions, fix review defects, update evidence, and commit locally without starting CP5. | Review found/fixed wildcard content-type acceptance and stale home-page copy; README and security/privacy accuracy updates completed; tests, commands, API examples, and local runtime verified. Commit references follow after commit. |
 
 ## Model and Reasoning Observability
 
@@ -50,3 +51,11 @@ Prompt descriptions below summarize the user requests visible in the project con
 - Private-key context is a fixed label; values longer than 96 UTF-16 units are summarized instead of copied into context. At most 1,000 findings are returned; excessive counts produce a safe 413 error.
 - The first email regex stalled on the repeated-letter 5 MiB fixture. It was replaced with an `@`-anchored parser with bounded local/domain lengths; the exact-boundary test then completed quickly.
 - Detector patterns are heuristic, not an exhaustive secret scanner. No owner approval or dependency addition was needed. The CP4 UI remains the existing home/status page; scan submission and finding rendering are outside this API implementation.
+
+## Review Decisions and Findings
+
+- `MediaType.isCompatibleWith` accepted wildcard `application/*`; the new regression test reproduced an erroneous HTTP 200. Content-type validation now rejects wildcard types and requires exact `application/octet-stream`; the regression test passes with 415.
+- The home page still said scanning was unavailable. A focused shell assertion reproduced the stale copy; the text now says the scan API is available locally while browser scanning and redaction are not.
+- Added a root `README.md` with verified Windows setup/run/build instructions, API examples, current implementation boundaries, structure, and roadmap. No dependencies or feature scope were changed.
+- Security documentation now separates implemented CP4 behavior from future retention, UI, and redaction controls. Product requirements are labeled as the broader approved target.
+- No owner decision was needed. The Review lifecycle stage is complete for the current repository; the next lifecycle stage is Ship. CP5 Pull Request remains not started.

@@ -90,7 +90,10 @@ public class TxtScanService {
 
     private static void validateContentType(String contentType) {
         try {
-            if (contentType == null || !MediaType.APPLICATION_OCTET_STREAM.isCompatibleWith(MediaType.parseMediaType(contentType))) {
+            MediaType parsed = contentType == null ? null : MediaType.parseMediaType(contentType);
+            if (parsed == null || parsed.isWildcardType() || parsed.isWildcardSubtype()
+                    || !MediaType.APPLICATION_OCTET_STREAM.getType().equalsIgnoreCase(parsed.getType())
+                    || !MediaType.APPLICATION_OCTET_STREAM.getSubtype().equalsIgnoreCase(parsed.getSubtype())) {
                 throw inputError(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE",
                         "Send the file as application/octet-stream.");
             }

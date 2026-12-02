@@ -4,26 +4,28 @@
 
 The current `POST /api/scans` endpoint processes one `.txt` request synchronously, reads no more than 5 MiB plus one byte, and discards the request bytes and decoded text after responding. It does not write to disk, retain a scan record, call an external service, or implement redaction. The bounded in-memory scan store described below is a future requirement for a later review/redaction flow, not current behavior.
 
-## Security Goals
+## Product Security Goals
 
-ShareSafe scans files on the user's Windows computer, shows findings for user review, and returns a separate sanitized download. File content, findings, and sanitized content stay within the local process and the user's browser. The application makes no external service calls. It never modifies the selected original.
+The product goal is to scan files on the user's Windows computer, show findings for review, and eventually return a separate sanitized download. Current CP4 behavior is narrower: the local scan API returns findings synchronously. It does not provide the review UI, scan-state retention, or sanitized download. No external service call is made; the API never opens or modifies an original file.
 
 ## Threat Model
 
 Protect against accidental network exposure, hostile webpages attempting to make requests to the local app, malformed or oversized input, path/header injection, script injection through scanned text, stale or tampered finding selections, and accidental disclosure through logs or caching. Assume a single trusted local user. This MVP does not defend against malware, a compromised browser or OS, another process running as the same user, administrators, physical access, or deliberate inspection of process memory.
 
-## Required Controls
+## Current and Future Controls
 
 - **Network boundary:** Bind only to `127.0.0.1`; never use `0.0.0.0`, a LAN address, or an automatic fallback to a broader interface. Validate Host and require the exact same-origin Origin on state-changing browser requests. Do not enable CORS. Fail closed on origin/host mismatch. Do not expose actuator or management endpoints.
-- **Browser boundary:** Serve UI and API from the same origin. Set a restrictive Content Security Policy that permits scripts/styles/connects only from self, plus `object-src 'none'`, `base-uri 'none'`, and `frame-ancestors 'none'`. Do not load remote assets. Render all names, snippets, and messages as text, never HTML. Use an attachment response, `X-Content-Type-Options: nosniff`, and `Cache-Control: no-store` for scan and download responses.
-- **Input boundary:** Accept only the documented extension allowlist and UTF-8 text up to 5 MiB; reject malformed UTF-8 and NUL bytes. Enforce the byte limit before reading the complete body and use a raw bounded request body rather than multipart upload handling, to avoid servlet temp-file staging. Treat filenames, content type, and every request field as untrusted. Normalize to a basename and safely encode response headers.
-- **Scan integrity:** Keep scan text and findings in a bounded in-memory store only, indexed by unpredictable IDs with a 10-minute idle expiry and four-scan capacity target. Do not persist scans, add history, or include values in logs, exceptions, metrics, or URLs. Redaction requests may name only server-issued finding IDs for the matching live scan; reject stale, duplicate, or unknown IDs. Clear references at expiry and shutdown (best effort; Java cannot guarantee zeroization of immutable strings).
-- **Redaction safety:** Keep original text immutable in the scan record; generate output in a separate buffer and return it as a distinct sanitized download. No endpoint may write to a user-provided path. Use fixed category placeholders, never user-provided replacement strings.
-- **Local-only processing:** Detection and redaction use deterministic rules in-process. No analytics, telemetry, remote APIs, AI calls, or network dependency is allowed for scanned content.
+- **Network boundary (implemented):** The server binds to `127.0.0.1`. The request filter accepts local Host values, rejects cross-origin state-changing requests, and sets CSP/security headers. No CORS, actuator, or telemetry is configured.
+- **Browser boundary (partly implemented):** The same-origin static page currently displays status and does not render scan findings. The CSP disallows remote assets. A future findings UI must render data as text, never HTML. Responses use `Cache-Control: no-store` from the filter.
+- **Input boundary (implemented for `.txt`):** The API accepts only `application/octet-stream` and a plain `.txt` basename, reads at most 5 MiB plus one byte, strictly decodes UTF-8 with one optional leading BOM, and rejects empty, malformed, NUL-containing, unsupported, or oversized input. It avoids multipart parsing and server paths.
+- **Scan integrity (current behavior):** The synchronous request bytes/text are not retained after the response. Findings are returned in that response; no in-memory scan store, history, or follow-up redaction request exists yet. Do not include values in logs or errors.
+- **Future scan integrity:** If a review/redaction flow adds scan state, keep it bounded in memory with unpredictable IDs, planned 10-minute idle expiry and four-scan capacity, and no durable storage.
+- **Redaction safety (future):** Any later redaction must preserve immutable input, produce a separate download, never write to user paths, and use fixed category placeholders.
+- **Local-only processing (implemented):** Detection runs deterministically in the local JVM. No analytics, telemetry, remote APIs, AI calls, or network dependency receives scan content.
 
 ## Privacy Handling
 
-Finding context is sensitive even when values are masked. Show only the minimum context needed for review, escape it as text, and keep it in memory only for the scan lifetime. Errors should identify the problem (for example, “This file is larger than the 5 MiB limit”) without echoing bytes or values. The UI should clearly indicate that a sanitized result is a new download and tell users to inspect it before sharing.
+Finding context is sensitive. The current API returns a small context for ordinary findings, a fixed marker for private-key blocks, and a generic marker for unusually long values. Errors do not echo bytes or filenames. Future UI must render context as text. A sanitized-result warning applies when that future feature exists.
 
 ## Residual Risks and Limits
 
@@ -33,6 +35,6 @@ Finding context is sensitive even when values are masked. Show only the minimum 
 - A hostile or unusual text file may consume CPU during regex matching. Use bounded input, review regexes for catastrophic backtracking, and add time/capacity protections if profiling shows a need.
 - The `.sanitized` name and successful response do not prove the result is safe; rules may miss values or redaction may alter file semantics.
 
-## Security Verification
+## Verification Coverage
 
-Tests should verify loopback-only binding and rejection of wrong Host/Origin, no external resource references or outbound calls, safe text rendering, bounded input rejection, filename/header safety, no-store attachment responses, no disk staging, scan expiry/capacity, and selected-only redaction. Use synthetic fixtures only. Manual checks should confirm the original file's bytes and timestamp are unchanged after scanning and downloading.
+Current tests cover loopback configuration/connectivity, security headers, bounded `.txt` input validation, filename safety, structured findings, and that a synthetic source fixture remains unchanged. Future scan UI and redaction work must add safe text rendering, scan expiry/capacity, selected-only redaction, and download verification. Use synthetic fixtures only. Manual checks should confirm original bytes and timestamps remain unchanged when browser file handling and downloads are implemented.

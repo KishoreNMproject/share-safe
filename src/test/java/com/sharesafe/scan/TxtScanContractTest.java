@@ -94,6 +94,20 @@ class TxtScanContractTest {
     }
 
     @Test
+    void wildcardContentTypeIsRejected() throws Exception {
+        MockHttpServletResponse response = mockMvc.perform(post("/api/scans")
+                        .header("Host", "localhost")
+                        .header("Origin", "http://localhost")
+                        .header("X-File-Name", "notes.txt")
+                        .header("Content-Type", "application/*")
+                        .content("synthetic".getBytes(StandardCharsets.UTF_8)))
+                .andReturn()
+                .getResponse();
+
+        assertError(response, 415, "UNSUPPORTED_MEDIA_TYPE");
+    }
+
+    @Test
     void fileAtSizeLimitIsAccepted() throws Exception {
         byte[] content = new byte[MAX_FILE_BYTES];
         java.util.Arrays.fill(content, (byte) 'a');
