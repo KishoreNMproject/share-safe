@@ -14,7 +14,7 @@
 ## Current State
 
 - Branch: `main`; the working tree was clean at the start of this browser workflow task. CP3 artifacts are recorded in this pack and the local Git history.
-- Latest implementation commit: `7d0415d` (browser scan/review/redaction workflow). Earlier commits: `405ee92` (CP4 scan API), `862b9ac` (Review/README), `dcf6b47` (Review evidence), CP3 test `69218f7`, and bootstrap `f1d9d89`.
+- Latest implementation commit: `7d0415d` (browser scan/review/redaction workflow); Evidence Pack reference: `8b5f48c`. Earlier commits: `405ee92` (CP4 scan API), `862b9ac` (Review/README), `dcf6b47` (Review evidence), CP3 test `69218f7`, and bootstrap `f1d9d89`.
 - Application: Java 21 / Spring Boot 3.5.7 / Maven; browser file selection and scan, findings review, explicit selection, browser-memory redaction, and separate sanitized download; `POST /api/scans` remains the only content-processing API.
 - Lifecycle stages: **Understand, Plan, Set up, Build, Test, Debug, Review, Ship**, in that order. The owner supplied these from the workshop recap for `Day One on a Legacy Codebase.pdf`; the PDF itself was not found in the repository. These are distinct from checkpoints CP1 Explain, CP2 Diagram, CP3 Test, CP4 Fix, CP5 Pull Request.
 - CP3 Test: completed and locally committed; its nine new contract tests were initially red because the endpoint did not exist.
