@@ -1,173 +1,109 @@
 (() => {
     'use strict';
 
-    const workflow = window.ShareSafeWorkflow.createWorkflow({ fetchImpl: window.fetch.bind(window) });
-    const elements = {
-        fileInput: document.querySelector('#file-input'),
-        selectedFile: document.querySelector('#selected-file'),
-        scanButton: document.querySelector('#scan-button'),
-        resetButton: document.querySelector('#reset-button'),
-        status: document.querySelector('#workflow-status'),
-        findingsPanel: document.querySelector('#findings-panel'),
-        findingCount: document.querySelector('#finding-count'),
-        findingTools: document.querySelector('#finding-tools'),
-        findingsList: document.querySelector('#findings-list'),
-        noFindings: document.querySelector('#no-findings'),
-        selectAllButton: document.querySelector('#select-all-button'),
-        deselectAllButton: document.querySelector('#deselect-all-button'),
-        redactButton: document.querySelector('#redact-button'),
-        downloadPanel: document.querySelector('#download-panel'),
-        downloadName: document.querySelector('#download-name'),
-        downloadButton: document.querySelector('#download-button'),
-        applicationStatus: document.querySelector('#application-status')
+    const workflow = window.ShareSafeBatchWorkflow.createBatchWorkflow({ fetchImpl: window.fetch.bind(window) });
+    const byId = (id) => document.getElementById(id);
+    const ui = {
+        fileInput: byId('file-input'), folderInput: byId('folder-input'), selected: byId('selected-files'), scan: byId('scan-button'),
+        cancel: byId('cancel-button'), reset: byId('reset-button'), status: byId('workflow-status'), results: byId('results-panel'),
+        summary: byId('summary'), progress: byId('progress'), tools: byId('batch-tools'), list: byId('file-results'),
+        appStatus: byId('application-status')
     };
+    const sizeText = (bytes) => bytes < 1024 ? `${bytes} bytes` : bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KiB` : `${(bytes / 1024 / 1024).toFixed(2)} MiB`;
+    const create = (tag, className, text) => { const element = document.createElement(tag); if (className) element.className = className; if (text !== undefined) element.textContent = text; return element; };
 
-    function readableSize(bytes) {
-        if (bytes < 1024) return `${bytes} bytes`;
-        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
-        return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
+    function findingCard(file, finding, index) {
+        const li = create('li', 'finding-card');
+        const label = create('label', 'finding-select');
+        const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = file.selectedIds.has(finding.id);
+        checkbox.setAttribute('aria-label', `Select ${finding.type.replaceAll('_', ' ')} in ${file.relativePath}, finding ${index + 1}, for redaction`);
+        checkbox.disabled = workflow.state.scanning;
+        checkbox.addEventListener('change', () => workflow.toggleFinding(file.key, finding.id, checkbox.checked));
+        const body = create('span', 'finding-content'); const header = create('span', 'finding-header');
+        header.append(create('strong', 'category-pill', finding.type.replaceAll('_', ' ')), create('span', 'finding-location', `Line ${finding.line}, column ${finding.column}`));
+        body.append(header, create('span', 'finding-context', finding.context)); label.append(checkbox, body); li.append(label); return li;
     }
 
-    function announce(message, isError = false) {
-        elements.status.textContent = message;
-        elements.status.classList.toggle('error-message', isError);
+    function fileCard(file) {
+        const li = create('li', 'file-card');
+        const heading = create('div', 'file-card-heading');
+        const title = create('h3', 'file-path', file.relativePath);
+        const stateLabel = create('span', `file-state state-${file.status}`, ({ queued: 'Waiting', scanning: 'Scanning', scanned: 'Scanned', unsupported: 'Unsupported', failed: 'Failed', skipped: 'Skipped' })[file.status] || file.status);
+        heading.append(title, stateLabel); li.append(heading);
+        li.append(create('p', 'file-meta', `${sizeText(file.file.size)}${file.message ? ` · ${file.message}` : ''}`));
+        if (file.status === 'scanned') {
+            const selected = file.selectedIds.size;
+            li.append(create('p', 'finding-count', `${file.findings.length} ${file.findings.length === 1 ? 'finding' : 'findings'} · ${selected} selected`));
+            if (!file.findings.length) li.append(create('p', 'empty-state', 'No likely sensitive values were detected in this file.'));
+            if (file.findings.length) {
+                const findings = create('ul', 'findings-list');
+                file.findings.forEach((finding, index) => findings.append(findingCard(file, finding, index)));
+                li.append(findings);
+                const controls = create('div', 'actions file-actions');
+                const redact = create('button', 'button primary', selected === 1 ? 'Create sanitized copy (1 finding)' : `Create sanitized copy (${selected} findings)`);
+                redact.type = 'button'; redact.disabled = selected === 0 || workflow.state.scanning;
+                redact.addEventListener('click', () => { try { workflow.redact(file.key); render(); } catch { announce('Select at least one finding in this file first.', true); } });
+                controls.append(redact); li.append(controls);
+            }
+            if (file.sanitizedText !== null) {
+                const download = workflow.createDownload(file.key);
+                li.append(create('p', 'download-note', `Separate copy ready: ${download.filename}. Inspect it before sharing.`));
+                const button = create('button', 'button download', `Download ${download.filename}`); button.type = 'button';
+                button.addEventListener('click', () => downloadFile(workflow.createDownload(file.key)));
+                li.append(button);
+            }
+        }
+        return li;
     }
 
-    function renderFinding(finding, index, selectedIds) {
-        const item = document.createElement('li');
-        item.className = 'finding-card';
-
-        const label = document.createElement('label');
-        label.className = 'finding-select';
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.checked = selectedIds.has(finding.id);
-        checkbox.setAttribute('aria-label', `Select ${finding.type} finding ${index + 1} for redaction`);
-        checkbox.addEventListener('change', () => {
-            const state = workflow.toggleFinding(finding.id, checkbox.checked);
-            render(state);
-        });
-
-        const content = document.createElement('span');
-        content.className = 'finding-content';
-        const header = document.createElement('span');
-        header.className = 'finding-header';
-        const category = document.createElement('strong');
-        category.className = 'category-pill';
-        category.textContent = finding.type.replaceAll('_', ' ');
-        const location = document.createElement('span');
-        location.className = 'finding-location';
-        location.textContent = `Line ${finding.line}, column ${finding.column}`;
-        header.append(category, location);
-        const context = document.createElement('span');
-        context.className = 'finding-context';
-        context.textContent = typeof finding.context === 'string' ? finding.context : 'Context unavailable';
-        content.append(header, context);
-        label.append(checkbox, content);
-        item.append(label);
-        return item;
-    }
+    function announce(message, error = false) { ui.status.textContent = message; ui.status.classList.toggle('error-message', error); }
 
     function render(state = workflow.state) {
-        const findings = state.scan ? state.scan.findings : [];
-        const count = findings.length;
-        const selected = state.selectedIds.size;
-        elements.fileInput.disabled = state.scanning;
-        elements.scanButton.disabled = state.scanning || !state.file;
-        elements.scanButton.textContent = state.scanning ? 'Scanning…' : 'Scan file';
-
-        if (state.file) {
-            elements.selectedFile.textContent = `${state.file.name} · ${readableSize(state.file.size)}`;
-        } else if (elements.fileInput.files && elements.fileInput.files.length > 0) {
-            const rejected = elements.fileInput.files[0];
-            elements.selectedFile.textContent = `${rejected.name} · ${readableSize(rejected.size)}`;
-        } else {
-            elements.selectedFile.textContent = 'No file selected';
-        }
-
-        elements.findingsPanel.hidden = !state.scan;
-        elements.findingCount.textContent = `${count} ${count === 1 ? 'finding' : 'findings'} detected · ${selected} selected`;
-        elements.findingTools.hidden = count === 0;
-        elements.findingsList.replaceChildren(...findings.map((finding, index) => renderFinding(finding, index, state.selectedIds)));
-        elements.noFindings.hidden = count !== 0 || !state.scan;
-        elements.redactButton.hidden = count === 0;
-        elements.redactButton.disabled = selected === 0 || state.scanning;
-        elements.redactButton.textContent = selected === 1 ? 'Create sanitized copy (1 finding)' : `Create sanitized copy (${selected} findings)`;
-        elements.downloadPanel.hidden = state.sanitizedText === null;
-        elements.downloadName.textContent = state.sanitizedText === null ? '' : workflow.createDownload().filename;
-
-        if (state.error) {
-            announce(state.error, true);
-        } else if (state.scanning) {
-            announce('Scanning locally. Please wait…');
-        } else if (state.scan && count === 0) {
-            announce('Scan complete. No likely sensitive values were detected.');
-        } else if (state.scan) {
-            announce(`Scan complete. Review ${count} ${count === 1 ? 'finding' : 'findings'} and select any to redact.`);
-        } else if (state.file) {
-            announce('File ready. Scanning will start only when you choose Scan file.');
-        } else {
-            announce('Choose a .txt file to begin.');
-        }
+        const fileCount = state.files.length;
+        const totalBytes = state.files.reduce((sum, file) => sum + (Number.isFinite(file.file.size) ? file.file.size : 0), 0);
+        ui.fileInput.disabled = state.scanning; ui.folderInput.disabled = state.scanning;
+        ui.scan.disabled = state.scanning || !state.canScan; ui.scan.textContent = state.scanning ? 'Scanning files…' : 'Scan selected files';
+        ui.cancel.hidden = !state.scanning;
+        ui.selected.textContent = fileCount ? `${fileCount} selected · ${sizeText(totalBytes)} total` : 'No files selected';
+        ui.results.hidden = fileCount === 0;
+        ui.summary.textContent = `${state.summary.scanned} scanned · ${state.summary.unsupported} unsupported · ${state.summary.failed} failed · ${state.summary.skipped} skipped · ${state.summary.findings} findings · ${state.summary.selected} selected`;
+        ui.progress.max = Math.max(1, state.progress.total); ui.progress.value = state.progress.complete;
+        ui.tools.hidden = !state.summary.findings;
+        ui.list.replaceChildren(...state.files.map(fileCard));
+        if (state.error) announce(state.error, true);
+        else if (state.scanning) announce(`Scanning locally · ${state.summary.scanned} of ${fileCount} files complete.`);
+        else if (state.incomplete) announce('Scan finished with skipped or failed files. Review the per-file results; this batch is incomplete.', true);
+        else if (state.summary.scanned) announce(`Scan complete. ${state.summary.scanned} files scanned; ${state.summary.findings} findings need review.`);
+        else if (fileCount && state.summary.failed + state.summary.unsupported + state.summary.skipped > 0) announce('Some selected entries cannot be scanned. Review each file status and choose supported files to continue.');
+        else if (fileCount) announce('Selection ready. Unsupported and unsafe entries will be reported and not submitted.');
+        else announce('Choose supported text files or a folder to begin.');
     }
 
-    elements.fileInput.addEventListener('change', () => {
-        const file = elements.fileInput.files && elements.fileInput.files[0];
-        workflow.selectFile(file || null);
-        elements.fileInput.value = '';
+    function setFiles(input) {
+        const selected = Array.from(input.files || []);
+        workflow.selectFiles(selected);
+        input.value = '';
         render();
-    });
+    }
 
-    elements.scanButton.addEventListener('click', async () => {
-        const scanPromise = workflow.scan();
-        render(workflow.state);
-        const state = await scanPromise;
-        render(state);
-    });
+    function downloadFile(download) {
+        const url = URL.createObjectURL(new Blob([download.content], { type: download.type }));
+        const link = document.createElement('a'); link.href = url; link.download = download.filename; link.hidden = true;
+        document.body.append(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 
-    elements.selectAllButton.addEventListener('click', () => render(workflow.selectAll()));
-    elements.deselectAllButton.addEventListener('click', () => render(workflow.deselectAll()));
+    ui.fileInput.addEventListener('change', () => setFiles(ui.fileInput));
+    ui.folderInput.addEventListener('change', () => setFiles(ui.folderInput));
+    ui.scan.addEventListener('click', () => { const pending = workflow.scan(); render(); return pending.then(render); });
+    ui.cancel.addEventListener('click', () => workflow.cancel());
+    ui.reset.addEventListener('click', () => { workflow.reset(); ui.fileInput.value = ''; ui.folderInput.value = ''; render(); ui.fileInput.focus(); });
+    byId('select-all-button').addEventListener('click', () => workflow.selectAll());
+    byId('deselect-all-button').addEventListener('click', () => workflow.deselectAll());
+    workflow.subscribe(render);
 
-    elements.redactButton.addEventListener('click', () => {
-        try {
-            workflow.redact();
-            render();
-        } catch (error) {
-            announce(error.message, true);
-        }
-    });
-
-    elements.downloadButton.addEventListener('click', () => {
-        const download = workflow.createDownload();
-        const objectUrl = URL.createObjectURL(new Blob([download.content], { type: 'text/plain;charset=utf-8' }));
-        const link = document.createElement('a');
-        link.href = objectUrl;
-        link.download = download.filename;
-        link.hidden = true;
-        document.body.append(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-    });
-
-    elements.resetButton.addEventListener('click', () => {
-        workflow.reset();
-        elements.fileInput.value = '';
-        render();
-        elements.fileInput.focus();
-    });
-
-    fetch('/api/status', { headers: { Accept: 'application/json' } })
-        .then((response) => {
-            if (!response.ok) throw new Error('unavailable');
-            return response.json();
-        })
-        .then((status) => {
-            elements.applicationStatus.textContent = `${status.application} is ${status.status.toLowerCase()} at 127.0.0.1.`;
-        })
-        .catch(() => {
-            elements.applicationStatus.textContent = 'The local ShareSafe service is unavailable.';
-        });
-
+    window.fetch('/api/status', { headers: { Accept: 'application/json' } }).then((response) => {
+        if (!response.ok) throw new Error('unavailable'); return response.json();
+    }).then((status) => { ui.appStatus.textContent = `${status.application} is ${status.status.toLowerCase()} at 127.0.0.1.`; })
+        .catch(() => { ui.appStatus.textContent = 'The local ShareSafe service is unavailable.'; });
     render();
 })();

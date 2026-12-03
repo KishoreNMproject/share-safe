@@ -2,157 +2,98 @@
 
 **Inspect. Sanitize. Share with confidence.**
 
-ShareSafe is a local-first Windows application that helps you inspect text files for likely sensitive information, review the findings, redact only the values you select, and download a separate copy. Its first usable browser workflow is implemented; this is still an early MVP and detection cannot guarantee a file is safe to share.
+ShareSafe is a local-first Windows application for inspecting supported text files, reviewing likely sensitive values, and downloading separate copies with only selected findings redacted. This is an early MVP; deterministic detection can miss sensitive information and does not certify a file as safe to share.
 
 ## Current features
 
-- Select a non-empty `.txt` file up to 5 MiB and explicitly start a local scan.
-- Detect likely email addresses, phone-like values, common credential assignments, selected API-token formats, and PEM private-key blocks with deterministic rules.
-- Review each finding's category, short context, line and column; select individually or select/deselect all.
-- Replace selected spans with `[REDACTED]` and download a separate `.sanitized.txt` file. Duplicate and overlapping spans merge deterministically; line breaks in selected spans are retained.
-- Keep the original untouched. Scanning uses the localhost API; redaction and output creation happen in browser memory.
+- Select individual files or a folder (including nested files) and explicitly start a sequential local scan.
+- Supported UTF-8 formats: `.txt`, `.md`, `.csv`, `.log`, `.ini`, `.conf`, `.properties`, `.env`, `.java`, `.js`, `.ts`, `.py`, `.html`, `.css`, `.sql`, `.sh`, `.json`, and `.xml`. `.json` and `.xml` are syntax-validated; XML DTDs/entities are disabled. All formats accept one leading UTF-8 BOM.
+- Review per-file findings for likely emails, phone-like values, credential assignments, selected API tokens, and PEM private-key blocks. Findings begin unselected; controls select individual or all findings.
+- Redact selected spans per file in browser memory and download separate `.sanitized.<ext>` files. Folder relative paths are flattened into safe names (for example `team__settings.sanitized.json`); collisions receive a numeric suffix. No ZIP is created.
+- Unsupported formats are listed and not submitted. Partial scans report skipped/failed files and remain marked incomplete.
 
-The API is `POST /api/scans`. It accepts raw UTF-8 `.txt` bytes, with one optional leading UTF-8 BOM. The server returns opaque IDs, finding types, UTF-16 spans, line/column, and limited context. The browser renders context as text and does not submit until you select **Scan file**.
+PDF, DOCX, XLSX, images, archives, YAML, and unknown formats are unsupported. Files use strict UTF-8; non-UTF-8 text and binary control data are rejected. See [the scan API contract](docs/txt-scanning.md) for details.
 
 ## Technology and prerequisites
 
-- Java 21 JDK and Apache Maven for running, testing, and packaging. The repository has no Maven Wrapper.
-- Spring Boot 3.5.7, Maven, HTML, CSS, and vanilla JavaScript.
-- `spring-boot-starter-web` at runtime; `spring-boot-starter-test` provides JUnit 5 and Spring test support.
-- Node.js 18 or newer to run the dependency-free browser workflow tests with Node's built-in test runner. Node and npm are not needed to run ShareSafe; no npm packages are used.
-- A modern browser for the interface. No database or external service is required.
-
-This repository was last verified with Java 21.0.4, Maven 3.9.11, and Node 22.17.1. In this Windows environment Java reports `user.home` as `C:\`; Maven commands below use the existing user cache path.
+- Java 21 JDK and Apache Maven; this repository does not include Maven Wrapper.
+- Spring Boot 3.5.7, Java 21, HTML/CSS, vanilla JavaScript, JUnit 5.
+- Node.js 18+ is needed only for the dependency-free JavaScript tests. Node/npm are not required to run ShareSafe.
+- A modern browser with folder upload support (`webkitdirectory`) for recursive folder selection. File selection works without folder upload support.
+- No database, external service, npm package, or frontend framework is required.
 
 ## Run ShareSafe on Windows
 
-Open PowerShell and move to the project root:
+In PowerShell:
 
 ```powershell
 Set-Location 'E:\GFG1monthChallenge'
-```
-
-Verify Java and Maven:
-
-```powershell
 java -version
 mvn -version
-```
-
-Start the development server:
-
-```powershell
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" spring-boot:run
 ```
 
-Open `http://127.0.0.1:8080/` in a browser. Confirm the service status from another PowerShell window:
+Open `http://127.0.0.1:8080/`. In another PowerShell window, check status:
 
 ```powershell
 Invoke-RestMethod 'http://127.0.0.1:8080/api/status'
 ```
 
-Stop the development server with **Ctrl+C** in the Maven window.
-
-Build and package the executable JAR:
+Stop with **Ctrl+C** in the Maven window. Build and run the executable JAR:
 
 ```powershell
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package
-```
-
-Run the packaged JAR:
-
-```powershell
 java -jar .\target\sharesafe-0.1.0-SNAPSHOT.jar
 ```
 
-Open the same local URL and stop the JAR with **Ctrl+C**. ShareSafe binds to `127.0.0.1:8080` only.
-
 ## Use the browser workflow
 
-1. Open `http://127.0.0.1:8080/` and select a `.txt` file. The page shows the filename and size and rejects empty or over-5-MiB input.
-2. Select **Scan file** to send the bytes to the same-origin localhost API. A progress message appears while scanning; errors are shown as safe, actionable messages.
-3. Review each finding's category, context, line, and column. Findings start unchecked. Select only the findings you want redacted, or use **Select all** / **Deselect all**.
-4. Select **Create sanitized copy**, then **Download sanitized file**. The output has a `.sanitized.txt` name. Clear resets the page workflow.
+1. Select files or a folder. The page shows the selection count/size, supported and unsupported entries, and per-file limits. Folder selection uses the browser's supplied `FileList` and relative paths; ShareSafe does not open arbitrary server filesystem paths or upload an archive.
+2. Choose **Scan selected files**. Files are sent one at a time to same-origin `POST /api/scans`. Cancellation stops the active request and marks remaining files skipped.
+3. Review findings under each file. They start unchecked. Select only the values to redact, or use the batch Select all/Deselect all controls.
+4. Choose **Create sanitized copy** for each file with selected findings, then download its separate output. Inspect every downloaded copy before sharing. Clear resets the workflow.
 
-The browser creates the output from the original text held in page memory, using API UTF-16 offsets. Overlapping/duplicate selected spans become one `[REDACTED]` marker. Original line-break sequences are preserved, including inside a selected multiline span. The original is never modified. Review the downloaded copy before sharing; the rules can miss sensitive values or flag ordinary text, so a sanitized result is not a guarantee.
+Folder processing limits: 100 entries, 5 MiB per file, 25 MiB total selected size, 1,000 findings across a batch, and one active API request. A selected file over 5 MiB is skipped; reaching the finding cap marks the remaining batch incomplete. No truncation is reported as a complete scan.
 
-For a repeatable synthetic walkthrough with an original-file hash check, see [the local demo procedure](docs/evidence-pack/release-demo.md). It has not yet been performed in a graphical browser in this environment.
-
-## Scan API
-
-The browser uses `POST /api/scans` with:
-
-- `Content-Type: application/octet-stream`
-- `X-File-Name: <basename>.txt`
-- Raw file bytes, no multipart encoding; maximum 5 MiB inclusive
-- Same-origin browser request to the local app
-
-When a source filename contains non-ASCII characters, the browser uses an ASCII-safe `.txt` basename in the request header for Fetch compatibility; the original name remains in the page and is used to form the sanitized download name.
-
-Success returns `scanId` and `findings[]`. Each finding contains `id`, `type`, `span.start`, `span.end`, `line`, `column`, and `context`. Spans are zero-based, end-exclusive UTF-16 code-unit offsets after BOM removal. Line and column are one-based; columns count Unicode code points. Detection is limited to 1,000 findings.
-
-Validation errors are JSON `{ "code": "...", "message": "..." }`: empty, malformed UTF-8, NUL, or invalid filename return 400; unsupported extension/media type return 415; oversized input or too many findings return 413. Error messages do not echo file content or the filename.
-
-Synthetic PowerShell API example (the browser workflow normally handles this request):
+The API also supports direct requests. Example with synthetic content:
 
 ```powershell
-$body = [System.Text.Encoding]::UTF8.GetBytes('Contact dev@example.test')
-Invoke-RestMethod `
-  -Uri 'http://127.0.0.1:8080/api/scans' `
-  -Method Post `
+$body = [System.Text.Encoding]::UTF8.GetBytes('Contact alex@example.test')
+Invoke-RestMethod -Uri 'http://127.0.0.1:8080/api/scans' -Method Post `
   -ContentType 'application/octet-stream' `
-  -Headers @{ Origin = 'http://127.0.0.1:8080'; 'X-File-Name' = 'synthetic.txt' } `
-  -Body $body | ConvertTo-Json -Depth 6
+  -Headers @{ Origin = 'http://127.0.0.1:8080'; 'X-File-Name' = 'sample.txt' } -Body $body
 ```
+
+`POST /api/scans` requires raw `application/octet-stream` bytes and a plain basename in `X-File-Name`. Browser requests add percent-encoded ASCII `X-File-Name-Encoded` to preserve Unicode names; the server validates the decoded basename. It returns `scanId`, validated `filename`, normalized lowercase `format`, and `findings[]`. Each finding has an opaque ID, type, safe context, UTF-16 `[start,end)` offsets, and 1-based line/code-point column. Empty/malformed/binary content returns 400, unsupported formats 415, oversized files/finding counts 413, and a concurrent request 429. Each file request remains bounded to 5 MiB and 1,000 findings.
 
 ## Tests and verification
 
-Run all Java/API tests:
-
 ```powershell
+node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs
+node --check src/main/resources/static/app.js
+node --check src/main/resources/static/batch-workflow.js
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test
-```
-
-Run the scan API contract tests only:
-
-```powershell
-mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" -Dtest=TxtScanContractTest test
-```
-
-Run the browser workflow tests (Node built-in runner; no install required):
-
-```powershell
-node --test src/test/js/workflow.test.cjs src/test/js/app.test.cjs
-```
-
-Package the application (runs the Maven tests as part of the build):
-
-```powershell
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package
 ```
 
-## Privacy and security
+## Privacy, security, and limitations
 
-- The server binds only to `127.0.0.1`; file bytes go to the local API only after explicit scan action.
-- The server does not upload or persist original or sanitized content. Request bytes/text are discarded after scanning.
-- The selected file, decoded content, findings, selections, and generated Blob remain in browser memory for the workflow. Reset/page close clears references; this is not secure memory erasure.
-- The browser creates a separate download and never modifies the source file.
-- No external APIs, AI processing, analytics, telemetry, remote assets, or third-party scripts are used.
-- Detection is rule-based, incomplete, and may produce false positives. Always inspect findings and the downloaded file.
+The app binds only to `127.0.0.1:8080`. File contents go only to the local app after the user starts scanning; files are sent individually, with no external API, cloud upload, telemetry, analytics, or third-party script. The server does not persist source content or outputs. The browser keeps `File` references, decoded text, findings, and sanitized text in page memory until reset/page close; that is not secure memory erasure. Original files are never modified. Downloads are separate `text/plain;charset=utf-8` files.
+
+The browser's directory input supplies file entries and relative paths. The page rejects unsafe relative paths, but standard browser `File` entries do not expose a portable symlink flag. Therefore ShareSafe itself does not traverse symlinks, but it cannot independently prove that the browser's folder enumerator excluded every symlink target. Do not select a folder containing symlinks until graphical verification of the chosen browser's behavior is completed. This is a release limitation. The app does not extract archives or handle server-side paths.
 
 ## Project structure
 
 ```text
-src/main/java/com/sharesafe/web/        HTTP routes, local checks, safe errors
-src/main/java/com/sharesafe/scan/       Input validation, decoding, scan response
-src/main/java/com/sharesafe/detection/  Deterministic local detection rules
-src/main/java/com/sharesafe/redaction/  Reserved Java package; redaction runs in browser
-src/main/java/com/sharesafe/storage/    Reserved package; no server-side scan store
-src/main/resources/static/              Browser UI, styles, and workflow logic
-src/test/java/                          JUnit shell and scan API tests
-src/test/js/                            Node built-in browser workflow tests
-docs/                                   Requirements, architecture, API, privacy
-docs/evidence-pack/                     Lifecycle and checkpoint evidence
+src/main/java/com/sharesafe/web/        localhost routes, request protections, safe errors
+src/main/java/com/sharesafe/scan/       explicit format registry, validation, decoding, response
+src/main/java/com/sharesafe/detection/  deterministic local detection rules
+src/main/resources/static/              UI, per-file workflow, batch workflow, styles
+src/test/java/                          JUnit and API contract tests
+src/test/js/                            Node workflow tests
+src/test/resources/fixtures/            synthetic format and nested-folder fixtures
+docs/                                   requirements, architecture, API, privacy
+docs/evidence-pack/                     lifecycle, prompt, decisions, and verification evidence
 ```
 
-See [architecture](docs/architecture.md), [TXT scanning API](docs/txt-scanning.md), [security and privacy](docs/security-and-privacy.md), and the [Evidence Pack](docs/evidence-pack/README.md). No PR has been opened; CP5 Pull Request remains separate from the project lifecycle stages.
+The browser verification procedure and current evidence are in [the Evidence Pack](docs/evidence-pack/README.md). Graphical browser verification remains outstanding; CP5 Pull Request and lifecycle Ship are not complete.

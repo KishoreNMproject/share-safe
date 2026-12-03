@@ -10,21 +10,26 @@
     'use strict';
 
     const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    const DEFAULT_EXTENSIONS = ['txt'];
     const REPLACEMENT = '[REDACTED]';
     const ERROR_MESSAGES = Object.freeze({
         EMPTY_FILE: 'The selected file is empty.',
         FILE_TOO_LARGE: 'This file is larger than the 5 MiB limit.',
         INVALID_UTF8: 'This file is not valid UTF-8 text.',
         NUL_BYTE: 'This file contains unsupported binary data.',
-        UNSUPPORTED_FILE_TYPE: 'Choose a .txt file.',
+        BINARY_CONTENT: 'This file contains binary control data and cannot be scanned as text.',
+        MALFORMED_STRUCTURED_TEXT: 'This JSON or XML file is malformed or uses unsupported XML features.',
+        SCAN_BUSY: 'The local scanner is busy. Try again shortly.',
+        UNSUPPORTED_FILE_TYPE: 'Choose a supported text file.',
         UNSUPPORTED_MEDIA_TYPE: 'ShareSafe could not send this file in the supported format.',
         TOO_MANY_FINDINGS: 'This file produced too many findings to review safely.',
         INVALID_FILE_NAME: 'The selected filename is not supported.'
     });
 
     function validateFile(file) {
-        if (!file || typeof file.name !== 'string' || !file.name.toLowerCase().endsWith('.txt')) {
-            return 'Choose a .txt file.';
+        const extensions = arguments.length > 1 ? arguments[1] : DEFAULT_EXTENSIONS;
+        if (!file || typeof file.name !== 'string' || !extensions.includes(file.name.split('.').pop().toLowerCase()) || !file.name.includes('.')) {
+            return extensions.length === 1 && extensions[0] === 'txt' ? 'Choose a .txt file.' : 'Choose a supported text file.';
         }
         if (!Number.isFinite(file.size) || file.size === 0) {
             return 'The selected file is empty.';
@@ -37,13 +42,14 @@
 
     function sanitizedFilename(filename) {
         const basename = String(filename || 'file.txt').replace(/^.*[\\/]/, '');
-        const stem = basename.replace(/\.txt$/i, '') || 'file';
-        return `${stem}.sanitized.txt`;
+        const extension = basename.includes('.') ? basename.split('.').pop().toLowerCase() : 'txt';
+        const stem = basename.includes('.') ? basename.slice(0, basename.lastIndexOf('.')) : basename;
+        return `${stem || 'file'}.sanitized.${extension}`;
     }
 
     function requestFilename(filename) {
         const safeName = String(filename || 'sharesafe-upload.txt').replace(/[^\x20-\x7E]/g, '_');
-        return safeName.toLowerCase().endsWith('.txt') ? safeName : 'sharesafe-upload.txt';
+        return safeName.includes('.') ? safeName : 'sharesafe-upload.txt';
     }
 
     function errorForCode(code) {
@@ -64,6 +70,7 @@
 
     function createWorkflow(options) {
         const fetchImpl = options && options.fetchImpl ? options.fetchImpl : (...args) => fetch(...args);
+        const allowedExtensions = options && Array.isArray(options.allowedExtensions) ? options.allowedExtensions : DEFAULT_EXTENSIONS;
         let state = {
             file: null,
             scan: null,
@@ -91,7 +98,7 @@
 
         function selectFile(file) {
             invalidatePendingScan();
-            const validationError = validateFile(file);
+            const validationError = validateFile(file, allowedExtensions);
             state = { ...state, file: validationError ? null : file, scan: null, originalText: null,
                 hadBom: false, selectedIds: new Set(), sanitizedText: null, error: validationError, scanning: false };
             return getState();
@@ -100,7 +107,7 @@
         async function scan() {
             if (state.scanning) return getState();
             if (!state.file) {
-                state = { ...state, error: state.error || 'Choose a valid .txt file before scanning.' };
+                state = { ...state, error: state.error || 'Choose a supported text file before scanning.' };
                 return getState();
             }
             const file = state.file;
@@ -111,7 +118,8 @@
             try {
                 const response = await fetchImpl('/api/scans', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': requestFilename(file.name) },
+                    headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': requestFilename(file.name),
+                        'X-File-Name-Encoded': encodeURIComponent(file.name) },
                     body: file,
                     signal: controller.signal
                 });

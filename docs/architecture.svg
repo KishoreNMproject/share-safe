@@ -1,85 +1,97 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="820" viewBox="0 0 1360 820" role="img" aria-labelledby="title description">
-  <title id="title">ShareSafe current browser workflow architecture</title>
-  <desc id="description">The browser holds the selected file, findings, selections, and redacted content in memory. It sends file bytes only to the localhost Spring Boot scan API at 127.0.0.1. The browser creates a separate sanitized download. No external service receives content.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="960" viewBox="0 0 1480 960" role="img" aria-labelledby="title description">
+  <title id="title">ShareSafe multi-format and folder scanning architecture</title>
+  <desc id="description">The user's browser selects files or a folder, retains file objects and relative paths locally, and scans supported files sequentially through a loopback Spring Boot API. The local JVM validates UTF-8 and supported formats and runs deterministic detection. The browser reviews findings and creates separate sanitized downloads. No external service receives file contents.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#52647a"/></marker>
     <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#14765f"/></marker>
     <style>
-      text{font-family:"Segoe UI",Arial,sans-serif;fill:#192b42}.title{font-size:30px;font-weight:700}.sub{font-size:15px;fill:#52647a}.head{font-size:18px;font-weight:700}.label{font-size:15px;font-weight:650}.body{font-size:13px;fill:#52647a}.small{font-size:12px;fill:#52647a}.box{fill:#fff;stroke:#c8d5e3;stroke-width:1.5}.arrow{fill:none;stroke:#52647a;stroke-width:2;marker-end:url(#arrow)}.local{fill:none;stroke:#14765f;stroke-width:2.5;marker-end:url(#greenArrow)}
+      text{font-family:"Segoe UI",Arial,sans-serif;fill:#192b42}.title{font-size:29px;font-weight:700}.sub{font-size:15px;fill:#52647a}.head{font-size:18px;font-weight:700}.label{font-size:15px;font-weight:650}.body{font-size:13px;fill:#52647a}.small{font-size:11.5px;fill:#52647a}.box{fill:#fff;stroke:#c8d5e3;stroke-width:1.5}.arrow{fill:none;stroke:#52647a;stroke-width:2;marker-end:url(#arrow)}.local{fill:none;stroke:#14765f;stroke-width:2.5;marker-end:url(#greenArrow)}
     </style>
   </defs>
-  <rect width="1360" height="820" fill="#f5f8fc"/>
-  <text x="48" y="54" class="title">ShareSafe | Current browser workflow</text>
-  <text x="48" y="82" class="sub">Java 21 · Spring Boot 3.5.7 · localhost only · no external processing</text>
-  <rect x="1134" y="34" width="174" height="38" rx="19" fill="#e7f5ef" stroke="#9bd5c1"/>
-  <text x="1174" y="59" class="label" fill="#11664f">127.0.0.1:8080</text>
+  <rect width="1480" height="960" fill="#f5f8fc"/>
+  <text x="42" y="50" class="title">ShareSafe | Multi-format folder scanning</text>
+  <text x="42" y="78" class="sub">Java 21 · Spring Boot 3.5.7 · browser-memory batch · localhost only</text>
+  <rect x="1254" y="31" width="184" height="38" rx="19" fill="#e7f5ef" stroke="#9bd5c1"/>
+  <text x="1280" y="56" class="label" fill="#11664f">127.0.0.1:8080</text>
 
-  <rect x="32" y="116" width="1296" height="594" rx="22" fill="#eef3f9" stroke="#9cacc0" stroke-width="2"/>
-  <text x="54" y="145" class="label">USER'S WINDOWS COMPUTER</text>
+  <rect x="28" y="105" width="1424" height="790" rx="22" fill="#eef3f9" stroke="#9cacc0" stroke-width="2"/>
+  <text x="50" y="135" class="label">USER'S WINDOWS COMPUTER</text>
 
-  <rect x="60" y="174" width="330" height="490" rx="16" class="box"/>
-  <text x="86" y="211" class="head">Browser UI</text>
-  <text x="86" y="238" class="body">index.html · styles.css · app.js · workflow.js</text>
-  <rect x="84" y="262" width="282" height="92" rx="11" fill="#f8fafc" stroke="#d6e0eb"/>
-  <text x="104" y="292" class="label">Select &amp; scan</text>
-  <text x="104" y="317" class="body">Explicit action · .txt · up to 5 MiB</text>
-  <text x="104" y="338" class="small">Selected File and text held in page memory</text>
-  <rect x="84" y="374" width="282" height="110" rx="11" fill="#f8fafc" stroke="#d6e0eb"/>
-  <text x="104" y="404" class="label">Review findings</text>
-  <text x="104" y="429" class="body">Type · context · line/column</text>
-  <text x="104" y="451" class="body">Findings start unselected</text>
-  <text x="104" y="473" class="small">Rendered as text, not markup</text>
-  <rect x="84" y="504" width="282" height="126" rx="11" fill="#edf8f3" stroke="#b7dfd0"/>
-  <text x="104" y="534" class="label">Browser redaction</text>
-  <text x="104" y="559" class="body">Selected UTF-16 spans only</text>
-  <text x="104" y="581" class="body">Overlaps merge; line breaks preserved</text>
-  <text x="104" y="608" class="body">Separate .sanitized.txt Blob download</text>
+  <rect x="48" y="160" width="270" height="674" rx="16" class="box"/>
+  <text x="70" y="196" class="head">Local files</text>
+  <text x="70" y="221" class="small">Remain outside the app</text>
+  <rect x="70" y="246" width="226" height="140" rx="11" fill="#f8fafc" stroke="#d6e0eb"/>
+  <text x="88" y="276" class="label">Selected folder</text>
+  <text x="88" y="302" class="body">Nested File entries</text>
+  <text x="88" y="324" class="body">Relative names from browser</text>
+  <text x="88" y="353" class="small">No archive or path sent</text>
+  <rect x="70" y="414" width="226" height="110" rx="11" fill="#f8fafc" stroke="#d6e0eb"/>
+  <text x="88" y="444" class="label">Original files</text>
+  <text x="88" y="470" class="body">Read as File bytes only</text>
+  <text x="88" y="496" class="body">Never modified</text>
+  <rect x="70" y="566" width="226" height="148" rx="11" fill="#edf8f3" stroke="#b7dfd0"/>
+  <text x="88" y="596" class="label">Separate downloads</text>
+  <text x="88" y="622" class="body">One sanitized file at a time</text>
+  <text x="88" y="644" class="body">Path encoded in safe filename</text>
+  <text x="88" y="674" class="small">No server-side output</text>
 
-  <rect x="448" y="174" width="590" height="490" rx="16" fill="#fff" stroke="#27876e" stroke-width="2.5"/>
-  <text x="474" y="211" class="head" fill="#11664f">Spring Boot application · loopback only</text>
-  <text x="474" y="239" class="small">Local JVM processes bounded request bytes; no disk staging or content retention.</text>
-  <rect x="478" y="275" width="250" height="92" rx="11" class="box"/>
-  <text x="498" y="306" class="label">web</text>
-  <text x="498" y="331" class="body">Static UI · Host/origin checks</text>
-  <text x="498" y="352" class="body">POST /api/scans · safe errors</text>
-  <rect x="758" y="275" width="250" height="92" rx="11" class="box"/>
-  <text x="778" y="306" class="label">scan</text>
-  <text x="778" y="331" class="body">.txt · strict UTF-8 · 5 MiB</text>
-  <text x="778" y="352" class="body">Structured findings · no retention</text>
-  <rect x="478" y="410" width="250" height="96" rx="11" fill="#eaf7f2" stroke="#8ccab2"/>
-  <text x="498" y="442" class="label" fill="#11664f">detection</text>
-  <text x="498" y="467" class="body">Email · phone · credentials · tokens</text>
-  <text x="498" y="489" class="body">PEM keys · typed UTF-16 spans</text>
-  <rect x="758" y="410" width="250" height="96" rx="11" fill="#f7f9fc" stroke="#d6e0eb"/>
-  <text x="778" y="442" class="label">storage · redaction</text>
-  <text x="778" y="467" class="body">Reserved Java packages</text>
-  <text x="778" y="489" class="body">No server store or redaction</text>
-  <rect x="478" y="543" width="530" height="78" rx="11" fill="#f1f8f5" stroke="#c5e4d8"/>
-  <text x="498" y="574" class="label" fill="#11664f">No external service receives file content</text>
-  <text x="498" y="599" class="body">No cloud · analytics · telemetry · third-party scripts · AI calls</text>
-  <path d="M728 321h30" class="arrow"/>
-  <path d="M883 367v22H603v21" class="arrow"/>
+  <rect x="348" y="160" width="490" height="674" rx="16" fill="#fff" stroke="#27876e" stroke-width="2.5"/>
+  <text x="372" y="196" class="head" fill="#11664f">Browser UI · page memory</text>
+  <text x="372" y="220" class="small">index.html · styles.css · app.js · workflow.js · batch-workflow.js</text>
+  <rect x="372" y="244" width="442" height="124" rx="11" fill="#f8fafc" stroke="#d6e0eb"/>
+  <text x="392" y="274" class="label">Selection and limits</text>
+  <text x="392" y="300" class="body">Supported extensions · folder-relative paths</text>
+  <text x="392" y="322" class="body">100 entries · 5 MiB each · 25 MiB total</text>
+  <text x="392" y="346" class="small">Reject unsafe paths; report unsupported/skipped entries</text>
+  <rect x="372" y="392" width="442" height="116" rx="11" fill="#f8fafc" stroke="#d6e0eb"/>
+  <text x="392" y="422" class="label">Batch coordinator</text>
+  <text x="392" y="448" class="body">One request at a time · progress · cancel/reset</text>
+  <text x="392" y="474" class="body">Per-file state · scanned/skipped/failed summary</text>
+  <text x="392" y="495" class="small">Stops clearly at total finding limit</text>
+  <rect x="372" y="532" width="442" height="116" rx="11" fill="#f8fafc" stroke="#d6e0eb"/>
+  <text x="392" y="562" class="label">Review by file</text>
+  <text x="392" y="588" class="body">Finding type · context · line/column</text>
+  <text x="392" y="614" class="body">Unique file key + finding ID · starts unselected</text>
+  <text x="392" y="635" class="small">Text nodes only; no HTML insertion</text>
+  <rect x="372" y="672" width="442" height="130" rx="11" fill="#edf8f3" stroke="#b7dfd0"/>
+  <text x="392" y="702" class="label">Per-file redaction</text>
+  <text x="392" y="728" class="body">Selected UTF-16 spans only · overlaps merged</text>
+  <text x="392" y="750" class="body">Unicode and line endings retained</text>
+  <text x="392" y="777" class="small">Separate sanitized Blob download</text>
 
-  <rect x="1090" y="252" width="208" height="322" rx="16" class="box"/>
-  <text x="1114" y="286" class="head">Local files</text>
-  <text x="1114" y="311" class="small">Outside app boundary</text>
-  <rect x="1114" y="340" width="160" height="75" rx="10" fill="#f8fafc" stroke="#d6e0eb"/>
-  <text x="1132" y="370" class="label">Original .txt</text>
-  <text x="1132" y="394" class="body">Never modified</text>
-  <rect x="1114" y="447" width="160" height="86" rx="10" fill="#edf8f3" stroke="#b7dfd0"/>
-  <text x="1132" y="478" class="label">Sanitized copy</text>
-  <text x="1132" y="502" class="body">User downloads</text>
-  <text x="1132" y="522" class="small">Separate file</text>
+  <rect x="880" y="160" width="526" height="674" rx="16" fill="#fff" stroke="#27876e" stroke-width="2.5"/>
+  <text x="904" y="196" class="head" fill="#11664f">Spring Boot application · loopback</text>
+  <text x="904" y="220" class="small">Bounded in-memory per-file processing · no file paths or persistence</text>
+  <rect x="904" y="244" width="478" height="106" rx="11" class="box"/>
+  <text x="924" y="274" class="label">web</text>
+  <text x="924" y="300" class="body">Host/Origin checks · CSP · safe errors</text>
+  <text x="924" y="324" class="body">POST /api/scans · 1 active request</text>
+  <rect x="904" y="374" width="478" height="162" rx="11" class="box"/>
+  <text x="924" y="404" class="label">scan</text>
+  <text x="924" y="430" class="body">Explicit case-insensitive format registry</text>
+  <text x="924" y="454" class="body">18 UTF-8 text formats · 5 MiB · 1,000 findings</text>
+  <text x="924" y="478" class="body">JSON syntax + hardened XML syntax validation</text>
+  <text x="924" y="502" class="small">BOM supported · malformed/binary/unknown rejected</text>
+  <text x="924" y="524" class="small">Response: filename + format + scanId + findings</text>
+  <rect x="904" y="560" width="478" height="118" rx="11" fill="#eaf7f2" stroke="#8ccab2"/>
+  <text x="924" y="590" class="label" fill="#11664f">detection</text>
+  <text x="924" y="616" class="body">Email · phone · credentials · API tokens · PEM keys</text>
+  <text x="924" y="642" class="body">Structured findings · UTF-16 offsets</text>
+  <text x="924" y="666" class="small">At most 1,000 results per file</text>
+  <rect x="904" y="702" width="478" height="100" rx="11" fill="#f1f8f5" stroke="#c5e4d8"/>
+  <text x="924" y="732" class="label" fill="#11664f">No external service receives file content</text>
+  <text x="924" y="758" class="body">No cloud · analytics · telemetry · AI calls</text>
+  <text x="924" y="782" class="small">Storage/redaction Java packages remain unused</text>
 
-  <path d="M1114 376h-24V287H390v34" class="arrow"/>
-  <text x="616" y="280" class="small">1 · User chooses original</text>
-  <path d="M390 337h58" class="local"/>
-  <text x="396" y="329" class="small" fill="#11664f">2 · Raw bytes to localhost</text>
-  <path d="M478 300H420V430H390" class="arrow"/>
-  <text x="404" y="422" class="small">3 · Findings response</text>
-  <path d="M390 617v73h700V490h24" class="local"/>
-  <text x="655" y="683" class="small" fill="#11664f">4 · Browser-created download; no server round trip</text>
+  <path d="M296 316h52" class="arrow"/>
+  <text x="300" y="305" class="small">1 · Browser File objects</text>
+  <path d="M838 300h66" class="local"/>
+  <text x="842" y="288" class="small" fill="#11664f">2 · One file's bytes</text>
+  <path d="M904 320h-42v128h-24" class="arrow"/>
+  <text x="842" y="438" class="small">3 · Findings + format</text>
+  <path d="M814 736h34V620h34" class="local"/>
+  <text x="808" y="724" class="small" fill="#11664f">4 · Browser-created download</text>
 
-  <rect x="60" y="734" width="1238" height="52" rx="12" fill="#fff" stroke="#d6e0eb" stroke-dasharray="6 5"/>
-  <text x="84" y="766" class="label">Detection is heuristic; inspect the findings and downloaded copy. Sanitization is not a guarantee.</text>
+  <rect x="48" y="858" width="1358" height="25" rx="10" fill="#fff" stroke="#d6e0eb" stroke-dasharray="6 5"/>
+<text x="68" y="876" class="small">Detection is heuristic; inspect every output. Browser File entries lack portable symlink metadata; link exclusion remains unverified.</text>
 </svg>

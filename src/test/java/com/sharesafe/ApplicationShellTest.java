@@ -46,12 +46,14 @@ class ApplicationShellTest {
         assertTrue(response.getBody().contains("ShareSafe"));
         assertTrue(response.getBody().contains("Inspect. Sanitize. Share with confidence."));
         assertTrue(response.getBody().contains("id=\"file-input\""));
+        assertTrue(response.getBody().contains("id=\"folder-input\""));
         assertTrue(response.getBody().contains("id=\"scan-button\""));
-        assertTrue(response.getBody().contains("id=\"findings-panel\""));
-        assertTrue(response.getBody().contains("id=\"download-button\""));
+        assertTrue(response.getBody().contains("id=\"results-panel\""));
+        assertTrue(response.getBody().contains("id=\"file-results\""));
         assertTrue(response.getBody().contains("id=\"reset-button\""));
-        assertTrue(response.getBody().contains("Scanned content is sent only to this localhost application"));
+        assertTrue(response.getBody().contains("Files are sent individually only to this localhost application"));
         assertTrue(response.getBody().contains("/workflow.js"));
+        assertTrue(response.getBody().contains("/batch-workflow.js"));
         assertTrue(response.getBody().contains("/app.js"));
     }
 
@@ -59,12 +61,15 @@ class ApplicationShellTest {
     void browserWorkflowAssetsAreServedByTheLocalApplication() {
         ResponseEntity<String> workflow = restTemplate.getForEntity("/workflow.js", String.class);
         ResponseEntity<String> app = restTemplate.getForEntity("/app.js", String.class);
+        ResponseEntity<String> batch = restTemplate.getForEntity("/batch-workflow.js", String.class);
         ResponseEntity<String> styles = restTemplate.getForEntity("/styles.css", String.class);
 
         assertEquals(200, workflow.getStatusCode().value());
         assertTrue(workflow.getBody().contains("function createWorkflow"));
         assertEquals(200, app.getStatusCode().value());
         assertTrue(app.getBody().contains("Create sanitized copy"));
+        assertEquals(200, batch.getStatusCode().value());
+        assertTrue(batch.getBody().contains("MAX_TOTAL_BYTES"));
         assertEquals(200, styles.getStatusCode().value());
     }
 

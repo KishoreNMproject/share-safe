@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.io.InputStream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,6 +47,8 @@ class TxtScanContractTest {
         JsonNode body = objectMapper.readTree(response.getContentAsString());
         assertTrue(body.path("scanId").isTextual());
         assertFalse(body.path("scanId").asText().isBlank());
+        assertEquals("notes.txt", body.path("filename").asText());
+        assertEquals("txt", body.path("format").asText());
         JsonNode findings = body.path("findings");
         assertTrue(findings.isArray());
         assertEquals(1, findings.size());
@@ -58,6 +61,112 @@ class TxtScanContractTest {
         assertTrue(finding.path("context").asText().contains("alice@example.test"));
         assertEquals(8, finding.path("span").path("start").asInt());
         assertEquals(26, finding.path("span").path("end").asInt());
+    }
+
+    @Test
+    void everyRegisteredTextFormatScansSyntheticFixtureAndReturnsNormalizedIdentity() throws Exception {
+        String[] formats = {"txt", "md", "csv", "log", "ini", "conf", "properties", "env", "java", "js", "ts", "py", "html", "css", "sql", "sh", "json", "xml"};
+        for (String format : formats) {
+            byte[] fixture = readFixture("fixtures/formats/sample." + format);
+            String filename = "sample." + format.toUpperCase(java.util.Locale.ROOT);
+            MockHttpServletResponse response = scan(filename, fixture);
+            assertEquals(200, response.getStatus(), "format " + format);
+            JsonNode body = objectMapper.readTree(response.getContentAsString());
+            assertEquals(filename, body.path("filename").asText());
+            assertEquals(format, body.path("format").asText());
+            assertTrue(body.path("findings").toString().contains("EMAIL"), "format " + format);
+        }
+    }
+
+    @Test
+    void malformedJsonAndXmlAreRejectedWithoutEchoingInput() throws Exception {
+        byte[] malformedJson = "{\"contact\":\"alex@example.test\"".getBytes(StandardCharsets.UTF_8);
+        byte[] malformedXml = "<account><contact>alex@example.test</account>".getBytes(StandardCharsets.UTF_8);
+
+        MockHttpServletResponse jsonResponse = scan("invalid.json", malformedJson);
+        MockHttpServletResponse xmlResponse = scan("invalid.xml", malformedXml);
+
+        assertError(jsonResponse, 400, "MALFORMED_STRUCTURED_TEXT");
+        assertError(xmlResponse, 400, "MALFORMED_STRUCTURED_TEXT");
+        assertFalse(jsonResponse.getContentAsString().contains("alex@example.test"));
+        assertFalse(xmlResponse.getContentAsString().contains("alex@example.test"));
+    }
+
+    @Test
+    void xmlDoctypeIsRejectedBeforeEntityExpansion() throws Exception {
+        byte[] xml = "<!DOCTYPE account [<!ENTITY synthetic \"blocked\">]><account>&synthetic;</account>"
+                .getBytes(StandardCharsets.UTF_8);
+
+        MockHttpServletResponse response = scan("unsafe.xml", xml);
+
+        assertError(response, 400, "MALFORMED_STRUCTURED_TEXT");
+        assertFalse(response.getContentAsString().contains("blocked"));
+    }
+
+    @Test
+    void yamlAndUnknownFormatsRemainUnsupported() throws Exception {
+        assertError(scan("config.yaml", "contact: alex@example.test".getBytes(StandardCharsets.UTF_8)),
+                415, "UNSUPPORTED_FILE_TYPE");
+        assertError(scan("archive.pdf", "synthetic".getBytes(StandardCharsets.UTF_8)),
+                415, "UNSUPPORTED_FILE_TYPE");
+    }
+
+    @Test
+    void supportsDotEnvNameAndStrictUtf8BomAcrossFormats() throws Exception {
+        MockHttpServletResponse env = scan(".env", "TOKEN=synthetic-value".getBytes(StandardCharsets.UTF_8));
+        MockHttpServletResponse json = scan("config.json", withBom("{\"contact\":\"alex@example.test\"}".getBytes(StandardCharsets.UTF_8)));
+
+        assertEquals(200, env.getStatus());
+        assertEquals("env", objectMapper.readTree(env.getContentAsString()).path("format").asText());
+        assertEquals(200, json.getStatus());
+        JsonNode email = objectMapper.readTree(json.getContentAsString()).path("findings").get(0);
+        assertEquals(12, email.path("span").path("start").asInt());
+        assertEquals(29, email.path("span").path("end").asInt());
+    }
+
+    @Test
+    void returnsOriginalUnicodeFilenameFromAsciiSafeEncodedHeader() throws Exception {
+        MockHttpServletResponse response = mockMvc.perform(post("/api/scans")
+                        .header("Host", "localhost")
+                        .header("Origin", "http://localhost")
+                        .header("X-File-Name", "r_sum_ __.txt")
+                        .header("X-File-Name-Encoded", "r%C3%A9sum%C3%A9%20%F0%9F%98%80.txt")
+                        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .content("plain text".getBytes(StandardCharsets.UTF_8)))
+                .andReturn().getResponse();
+
+        assertEquals(200, response.getStatus());
+        assertEquals("résumé 😀.txt", objectMapper.readTree(response.getContentAsString()).path("filename").asText());
+    }
+
+    @Test
+    void rejectsMalformedEncodedFilenameWithoutEchoingIt() throws Exception {
+        MockHttpServletResponse response = mockMvc.perform(post("/api/scans")
+                        .header("Host", "localhost")
+                        .header("Origin", "http://localhost")
+                        .header("X-File-Name", "safe.txt")
+                        .header("X-File-Name-Encoded", "%ZZ.txt")
+                        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .content("plain text".getBytes(StandardCharsets.UTF_8)))
+                .andReturn().getResponse();
+
+        assertError(response, 400, "INVALID_FILE_NAME");
+        assertFalse(response.getContentAsString().contains("%ZZ"));
+
+        MockHttpServletResponse malformedUtf8 = mockMvc.perform(post("/api/scans")
+                        .header("Host", "localhost")
+                        .header("Origin", "http://localhost")
+                        .header("X-File-Name", "safe.txt")
+                        .header("X-File-Name-Encoded", "%C3%28.txt")
+                        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .content("plain text".getBytes(StandardCharsets.UTF_8)))
+                .andReturn().getResponse();
+        assertError(malformedUtf8, 400, "INVALID_FILE_NAME");
+    }
+
+    @Test
+    void binaryControlBytesAreRejectedForTextExtensions() throws Exception {
+        assertError(scan("notes.md", new byte[]{'a', 0x07, 'b'}), 400, "BINARY_CONTENT");
     }
 
     @Test
@@ -224,6 +333,13 @@ class TxtScanContractTest {
                         .content(content))
                 .andReturn()
                 .getResponse();
+    }
+
+    private static byte[] readFixture(String path) throws IOException {
+        try (InputStream input = TxtScanContractTest.class.getClassLoader().getResourceAsStream(path)) {
+            assertNotNull(input, "missing fixture " + path);
+            return input.readAllBytes();
+        }
     }
 
     private void assertError(MockHttpServletResponse response, int status, String code) throws IOException {

@@ -1,29 +1,29 @@
 # ShareSafe Security and Privacy
 
-## Current behavior
+## Current boundaries
 
-The application binds to `127.0.0.1:8080`. The browser page, static assets, status route, and `POST /api/scans` are same-origin. The server rejects unrecognized Host values and cross-origin state-changing requests, sets a restrictive Content Security Policy and `Cache-Control: no-store`, and configures no CORS, telemetry, analytics, or remote API clients.
+The Spring Boot application binds only to `127.0.0.1:8080`. UI, static assets, status, and `POST /api/scans` use one origin. `LocalRequestFilter` validates Host/Origin, applies restrictive CSP and no-store headers, and does not enable CORS. The application has no external API client, analytics, telemetry, remote scripts, or cloud integration.
 
-The browser validates `.txt` extension, non-empty input, and the inclusive 5 MiB limit before enabling an explicit Scan action. The server independently accepts only raw `application/octet-stream` `.txt` bytes, enforces the same size limit, rejects malformed UTF-8, NUL bytes, and empty input, and strips one leading UTF-8 BOM before computing spans. Only the server's local scan endpoint receives file bytes. It uses bounded in-memory processing and discards request text when the response completes.
+The browser requires an explicit scan action. It sends each selected file's raw bytes to the localhost endpoint individually; it never uploads an archive or sends a folder path. Server processing is bounded to 5 MiB per request, strict UTF-8, and one active scan; the backend enforces supported extensions, content type, binary indicators, JSON/XML syntax, and a 1,000 finding cap. Folder selection caps 100 entries, 25 MiB aggregate, and 1,000 total findings in browser code. The application does not open user-supplied paths or persist original/sanitized file contents. The server returns limited findings and discards request text after completion.
 
-After a successful response, the browser keeps the selected `File`, decoded text, findings, and selection state in page memory. Finding context is inserted only with DOM text nodes/`textContent`. Nothing is sent to an external service. Redaction runs in browser memory using API UTF-16 offsets and creates a separate downloadable Blob; the server never receives or persists the sanitized output. Reset clears the page's workflow references. The source file is never opened for writing, changed, moved, or deleted.
+The browser temporarily holds File references, decoded text, findings, selections, and sanitized output in memory. Reset clears workflow references and aborts pending requests; closing the page clears the workflow. This is not secure memory erasure. Finding context is inserted with `textContent` and DOM node APIs. Selected spans are redacted locally into per-file separate downloads with MIME type `text/plain;charset=utf-8`; originals are never written, moved, or deleted. Object URLs are revoked after download activation.
+
+## Folder and path boundary
+
+Folder input relies on the browser's native directory picker and its returned `FileList`/relative paths. ShareSafe normalizes separators and rejects absolute paths, drive-prefixed paths, empty path components, `.`/`..`, and control characters. Relative paths are only used for display and safe flat output naming; they are not sent to the server or used as server filesystem paths. Unsupported and failed files never count as successfully scanned.
+
+Standard browser `File` records do not provide a portable symlink flag. ShareSafe itself does not walk the filesystem, but cannot independently verify that the browser's folder enumeration excludes every symlink target. This remains an unresolved release limitation; do not claim the symlink exclusion guarantee without actual platform/browser evidence and an enforcement mechanism. Until resolved, users should avoid folders containing symlinks.
 
 ## Threat model and limits
 
-Controls address accidental network exposure, hostile webpages attempting cross-origin requests, malformed and oversized input, unsafe filenames, script injection through finding context, and disclosure through server logs or response caching. Assume a single trusted local user. ShareSafe does not defend against malware, a compromised browser or OS, another local process, administrators, physical access, deliberate memory inspection, or a user choosing to share an unsafe result.
+Controls address accidental network exposure, hostile cross-origin browser requests, malformed/oversized input, response validation, traversal strings, unsafe filename use, DOM injection, and server-side content persistence/logging. Assume one trusted local user. Loopback is not authentication; a local process can connect and forge headers. ShareSafe does not defend against malware, compromised OS/browser, local processes, browser extensions, administrators, deliberate memory inspection, paging/crash dumps, screenshots, or sharing a result without review.
 
-Content exists temporarily in browser and JVM memory. Browser memory is released when the workflow is reset or the page closes, but garbage collection is not secure erasure. OS paging, crash dumps, screen capture, browser extensions, and downloaded files can expose it. The original remains the user's file; the sanitized output is a separate download with a `.sanitized.txt` name.
+Detection rules are deterministic heuristics. They can miss values, flag ordinary text, and produce imperfect context. Finding/redaction success is not a guarantee that all sensitive data has been removed. JSON/XML syntax validation does not mean arbitrary values are safe. YAML, PDF, office files, images, archives, and other binary/complex formats are rejected.
 
 ## Redaction behavior
 
-Only findings explicitly selected in the browser are redacted. Their zero-based, end-exclusive UTF-16 ranges are applied from right to left. Duplicate and overlapping ranges are merged deterministically into one `[REDACTED]` marker, with line-break sequences from the selected region retained after that marker. Unselected text and outside line endings are preserved. This transformation does not guarantee a safe file: rules may miss sensitive values, context is heuristic, and redaction may affect document meaning. Users must inspect the output themselves.
+Only findings selected in the corresponding file are redacted. Each file has independent source text, selected IDs, findings, and UTF-16 offsets, preventing one file's offsets from affecting another. Duplicate/overlapping selected spans merge deterministically; unselected content remains. CRLF/LF sequences inside a selected span are retained after `[REDACTED]`. Outputs are separate files; folder paths are flattened into names and collisions receive suffixes. Review the downloaded output before sharing.
 
-## Residual risks
+## Verification and synthetic data
 
-- Deterministic detection rules have false negatives and false positives; no guarantee of complete discovery is made.
-- Loopback binding is not authentication. A local process can connect and forge request headers; origin checks mainly mitigate browser-based cross-site access.
-- A text file can still consume CPU in deterministic matching despite byte and finding-count bounds. Continue reviewing rule complexity.
-- The browser download is user controlled and may be backed up, synchronized, or shared by the operating system independently of ShareSafe.
-- There is no server-side scan history or recovery. Refreshing/closing the page clears review state.
-
-Tests use synthetic data only. The Node workflow tests cover file checks, request behavior, safe error handling, selection, Unicode/UTF-16 offsets, line endings, overlapping spans, output naming/content, BOM, and reset. Maven tests retain coverage for server-side validation and findings. No real personal data or secrets should be added to fixtures.
+Tests use synthetic fixtures only, including reserved `.test` email addresses and fake credential strings. Java tests cover extension, content, parsing, privacy-safe errors, and scan limits. Node tests cover batches, malformed responses, cancellation/reset, selection isolation, redaction, and output identity. Automated tests do not substitute for a graphical browser walkthrough; the directory picker and symlink boundary have not been visually verified in this environment.

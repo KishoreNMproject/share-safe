@@ -21,7 +21,7 @@ body {
 
 button, input { font: inherit; }
 
-.shell { width: min(100%, 800px); margin: 0 auto; }
+.shell { width: min(100%, 980px); margin: 0 auto; }
 .hero { padding: 8px 4px 30px; }
 .eyebrow { margin: 0 0 10px; color: var(--green); font-size: .82rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
 h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.05; letter-spacing: -.045em; }
@@ -41,6 +41,7 @@ h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.05; letter-s
 .file-picker small { margin-top: 4px; color: var(--muted); }
 .picker-icon { display: grid; flex: 0 0 40px; width: 40px; height: 40px; place-items: center; border-radius: 10px; background: #e7f5ef; color: var(--green); font-size: 1.5rem; font-weight: 700; }
 .file-picker input { width: min(180px, 40%); margin-left: auto; color: var(--muted); font-size: .8rem; }
+.pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .help-text, .selected-file { color: var(--muted); font-size: .88rem; line-height: 1.5; }
 .help-text { margin: 11px 0 4px; }
 .selected-file { min-height: 1.4em; margin: 3px 0 16px; overflow-wrap: anywhere; font-weight: 650; }
@@ -60,6 +61,17 @@ h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.05; letter-s
 .status-message.error-message { color: #9c302d; font-weight: 650; }
 .finding-count { margin: -5px 0 11px; font-weight: 750; }
 .finding-tools { display: flex; align-items: center; gap: 10px; margin: 0 0 13px; color: #8a98a8; }
+.file-results { display: grid; gap: 14px; margin: 15px 0 0; padding: 0; list-style: none; }
+.file-card { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 13px; background: #fff; }
+.file-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.file-path { min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.45; }
+.file-state { flex: 0 0 auto; padding: 4px 9px; border-radius: 999px; background: #eef2f7; color: #43586f; font-size: .73rem; font-weight: 750; text-transform: uppercase; }
+.state-scanned { background: #e7f5ef; color: #11664f; }
+.state-failed, .state-skipped, .state-unsupported { background: #fff2e9; color: #874718; }
+.file-meta { margin: 7px 0 11px; color: var(--muted); font-size: .86rem; line-height: 1.5; overflow-wrap: anywhere; }
+.file-card .findings-list { margin-top: 10px; }
+.file-actions { margin-top: 12px; }
+progress { display: block; width: 100%; height: 9px; margin: 13px 0; accent-color: var(--green); }
 .findings-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .finding-card { border: 1px solid #d9e3ed; border-radius: 11px; background: #fbfcfe; }
 .finding-select { display: flex; align-items: flex-start; gap: 13px; padding: 15px; cursor: pointer; }
@@ -69,7 +81,7 @@ h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.05; letter-s
 .finding-header { align-items: center; flex-wrap: wrap; gap: 9px; }
 .category-pill { border-radius: 999px; background: #e7eff8; color: #284663; padding: 4px 9px; font-size: .74rem; letter-spacing: .025em; }
 .finding-location { color: var(--muted); font-size: .84rem; }
-.finding-context { overflow-wrap: anywhere; color: #334a62; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; line-height: 1.5; }
+.finding-context { overflow-wrap: anywhere; white-space: pre-wrap; color: #334a62; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; line-height: 1.5; }
 .empty-state { padding: 17px; border-radius: 10px; background: #f2f8f5; color: #11664f; line-height: 1.5; }
 .review-actions { margin-top: 18px; }
 .caution, .download-note { margin: 16px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.6; }
@@ -87,6 +99,9 @@ footer p:first-child { color: #11664f; font-weight: 700; }
     .panel { border-radius: 13px; }
     .file-picker { align-items: flex-start; flex-wrap: wrap; }
     .file-picker input { width: 100%; margin: 4px 0 0 54px; }
+    .pickers { grid-template-columns: minmax(0, 1fr); }
     .button { flex: 1 1 auto; }
     .finding-select { padding: 13px 11px; }
+    .file-card { padding: 13px 10px; }
+    .file-card-heading { flex-wrap: wrap; }
 }

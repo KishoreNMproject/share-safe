@@ -53,6 +53,7 @@ test('posts raw file bytes with the existing scan request contract and accepts f
     assert.equal(request.options.method, 'POST');
     assert.equal(request.options.headers['Content-Type'], 'application/octet-stream');
     assert.equal(request.options.headers['X-File-Name'], 'notes.txt');
+    assert.equal(request.options.headers['X-File-Name-Encoded'], 'notes.txt');
     assert.equal(request.options.body, file);
     assert.equal(state.scan.scanId, 'scan-1');
     assert.equal(state.scan.findings.length, 1);
@@ -61,13 +62,16 @@ test('posts raw file bytes with the existing scan request contract and accepts f
 
 test('uses a safe ASCII request filename for browsers that cannot send Unicode header values', async () => {
     let sentName;
+    let encodedName;
     const workflow = createWorkflow({ fetchImpl: async (_url, options) => {
         sentName = options.headers['X-File-Name'];
+        encodedName = options.headers['X-File-Name-Encoded'];
         return response({ scanId: 'scan-name', findings: [] });
     } });
     workflow.selectFile(makeFile('résumé 😀.txt', 'ordinary'));
     await workflow.scan();
     assert.equal(sentName, 'r_sum_ __.txt');
+    assert.equal(encodedName, 'r%C3%A9sum%C3%A9%20%F0%9F%98%80.txt');
     assert.equal(requestFilename('file.txt'), 'file.txt');
 });
 

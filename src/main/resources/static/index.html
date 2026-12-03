@@ -4,10 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f8fc">
-    <meta name="description" content="Inspect a local text file for likely sensitive values and create a reviewed, sanitized copy.">
+    <meta name="description" content="Inspect local text files and folders for likely sensitive values, then download reviewed sanitized copies.">
     <title>ShareSafe — Inspect. Sanitize. Share with confidence.</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/workflow.js" defer></script>
+    <script src="/batch-workflow.js" defer></script>
     <script src="/app.js" defer></script>
 </head>
 <body>
@@ -16,63 +17,34 @@
         <p class="eyebrow">Local-first file privacy</p>
         <h1>ShareSafe</h1>
         <p class="tagline">Inspect. Sanitize. Share with confidence.</p>
-        <p class="intro">Review likely sensitive values in a text file, choose what to redact, and download a separate copy.</p>
+        <p class="intro">Review likely sensitive values across supported text files, choose what to redact, and download separate copies.</p>
         <p class="local-badge"><span aria-hidden="true">●</span> Processed on this computer</p>
     </header>
 
     <section class="panel" aria-labelledby="select-heading">
-        <div class="section-heading">
-            <span class="step" aria-hidden="true">1</span>
-            <div><h2 id="select-heading">Choose a text file</h2><p>Only .txt files up to 5 MiB are supported.</p></div>
+        <div class="section-heading"><span class="step" aria-hidden="true">1</span><div><h2 id="select-heading">Choose files or a folder</h2><p>Scan starts only when you choose Scan selected files.</p></div></div>
+        <div class="pickers">
+            <label class="file-picker" for="file-input"><span class="picker-icon" aria-hidden="true">↑</span><span><strong>Select files</strong><small>Supported text formats</small></span><input id="file-input" type="file" multiple accept=".txt,.md,.csv,.log,.ini,.conf,.properties,.env,.java,.js,.ts,.py,.html,.css,.sql,.sh,.json,.xml" aria-describedby="file-help"></label>
+            <label class="file-picker" for="folder-input"><span class="picker-icon" aria-hidden="true">▣</span><span><strong>Select folder</strong><small>Includes nested files</small></span><input id="folder-input" type="file" multiple webkitdirectory directory aria-describedby="file-help"></label>
         </div>
-        <label class="file-picker" for="file-input">
-            <span class="picker-icon" aria-hidden="true">↑</span>
-            <span><strong>Select a .txt file</strong><small>Your file stays on this computer.</small></span>
-            <input id="file-input" type="file" accept=".txt,text/plain" aria-describedby="file-help">
-        </label>
-        <p id="file-help" class="help-text">Scanning begins only after you choose Scan file.</p>
-        <p id="selected-file" class="selected-file" aria-live="polite">No file selected</p>
-        <div class="actions">
-            <button id="scan-button" class="button primary" type="button" disabled>Scan file</button>
-            <button id="reset-button" class="button secondary" type="button">Clear</button>
-        </div>
+        <p id="file-help" class="help-text">Supported: .txt, .md, .csv, .log, .ini, .conf, .properties, .env, .java, .js, .ts, .py, .html, .css, .sql, .sh, .json, .xml. Up to 100 files, 5 MiB each, 25 MiB total.</p>
+        <p id="selected-files" class="selected-file" aria-live="polite">No files selected</p>
+        <div class="actions"><button id="scan-button" class="button primary" type="button" disabled>Scan selected files</button><button id="cancel-button" class="button secondary" type="button" hidden>Cancel scan</button><button id="reset-button" class="button secondary" type="button">Clear</button></div>
     </section>
 
-    <p id="workflow-status" class="status-message" role="status" aria-live="polite" aria-atomic="true">Choose a .txt file to begin.</p>
+    <p id="workflow-status" class="status-message" role="status" aria-live="polite" aria-atomic="true">Choose supported text files or a folder to begin.</p>
 
-    <section id="findings-panel" class="panel" aria-labelledby="findings-heading" hidden>
-        <div class="section-heading">
-            <span class="step" aria-hidden="true">2</span>
-            <div><h2 id="findings-heading">Review findings</h2><p>Check only the values you want replaced in your copy.</p></div>
-        </div>
-        <p id="finding-count" class="finding-count" aria-live="polite"></p>
-        <div id="finding-tools" class="finding-tools" hidden>
-            <button id="select-all-button" class="text-button" type="button">Select all</button>
-            <span aria-hidden="true">·</span>
-            <button id="deselect-all-button" class="text-button" type="button">Deselect all</button>
-        </div>
-        <ul id="findings-list" class="findings-list"></ul>
-        <p id="no-findings" class="empty-state" hidden>No likely sensitive values were detected in this file.</p>
-        <div class="actions review-actions">
-            <button id="redact-button" class="button primary" type="button" disabled>Create sanitized copy</button>
-        </div>
-        <p class="caution">Detection is rule-based and may miss sensitive values or flag ordinary text. Review the file and sanitized copy carefully; ShareSafe cannot guarantee that all sensitive information was found.</p>
+    <section id="results-panel" class="panel" aria-labelledby="results-heading" hidden>
+        <div class="section-heading"><span class="step" aria-hidden="true">2</span><div><h2 id="results-heading">Review files and findings</h2><p>Select only findings you want replaced in separate copies.</p></div></div>
+        <p id="summary" class="finding-count" aria-live="polite"></p>
+        <progress id="progress" max="1" value="0" aria-label="File scan progress"></progress>
+        <div id="batch-tools" class="finding-tools" hidden><button id="select-all-button" class="text-button" type="button">Select all findings</button><span aria-hidden="true">·</span><button id="deselect-all-button" class="text-button" type="button">Deselect all findings</button></div>
+        <ul id="file-results" class="file-results"></ul>
+        <p class="caution">Detection is rule-based and may miss sensitive values or flag ordinary text. Review every file and sanitized copy; ShareSafe cannot guarantee that all sensitive information was found.</p>
     </section>
 
-    <section id="download-panel" class="panel download-panel" aria-labelledby="download-heading" hidden>
-        <div class="section-heading">
-            <span class="step" aria-hidden="true">3</span>
-            <div><h2 id="download-heading">Your separate copy is ready</h2><p id="download-name"></p></div>
-        </div>
-        <p class="download-note">The original file was not changed. Inspect this copy before sharing.</p>
-        <button id="download-button" class="button download" type="button">Download sanitized file</button>
-    </section>
-
-    <footer>
-        <p id="application-status">Checking local ShareSafe service…</p>
-        <p>Scanned content is sent only to this localhost application and is not retained after the scan request.</p>
-    </footer>
+    <footer><p id="application-status">Checking local ShareSafe service…</p><p>Files are sent individually only to this localhost application. ShareSafe does not retain scanned content after each request.</p></footer>
 </main>
-<noscript><p class="noscript">JavaScript is required to select, scan, and review a file.</p></noscript>
+<noscript><p class="noscript">JavaScript is required to select, scan, review, and sanitize files.</p></noscript>
 </body>
 </html>

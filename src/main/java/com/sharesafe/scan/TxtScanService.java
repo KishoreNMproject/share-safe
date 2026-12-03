@@ -1,5 +1,7 @@
 package com.sharesafe.scan;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharesafe.detection.DetectedSpan;
 import com.sharesafe.detection.DetectionLimitExceededException;
 import com.sharesafe.detection.DetectionRule;
@@ -16,8 +18,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
+import java.util.concurrent.Semaphore;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.xml.sax.InputSource;
+import java.io.StringReader;
 
 @Service
 public class TxtScanService {
@@ -26,65 +32,111 @@ public class TxtScanService {
     private static final String PRIVATE_KEY_CONTEXT = "Recognized private-key block";
 
     private final List<DetectionRule> detectionRules;
+    private final ObjectMapper objectMapper;
+    private final Semaphore scanPermit = new Semaphore(1);
 
-    public TxtScanService(List<DetectionRule> detectionRules) {
+    public TxtScanService(List<DetectionRule> detectionRules, ObjectMapper objectMapper) {
         this.detectionRules = List.copyOf(detectionRules);
+        this.objectMapper = objectMapper;
     }
 
     public ScanResponse scan(String filename, String contentType, long contentLength, InputStream body) throws IOException {
-        validateFilename(filename);
+        String format = validateFilename(filename);
         validateContentType(contentType);
-        if (contentLength > MAX_FILE_BYTES) {
-            throw inputError(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "This file is larger than the 5 MiB limit.");
+        if (!scanPermit.tryAcquire()) {
+            throw inputError(HttpStatus.TOO_MANY_REQUESTS, "SCAN_BUSY", "Another local scan is in progress. Try again shortly.");
         }
-
-        byte[] bytes = body.readNBytes(MAX_FILE_BYTES + 1);
-        if (bytes.length > MAX_FILE_BYTES) {
-            throw inputError(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "This file is larger than the 5 MiB limit.");
-        }
-        if (bytes.length == 0) {
-            throw inputError(HttpStatus.BAD_REQUEST, "EMPTY_FILE", "Choose a non-empty text file to scan.");
-        }
-
-        int offset = hasUtf8Bom(bytes) ? 3 : 0;
-        String text = decodeUtf8(bytes, offset);
-        if (text.isEmpty()) {
-            throw inputError(HttpStatus.BAD_REQUEST, "EMPTY_FILE", "Choose a non-empty text file to scan.");
-        }
-        if (text.indexOf('\0') >= 0) {
-            throw inputError(HttpStatus.BAD_REQUEST, "NUL_BYTE", "This file contains a binary NUL byte and cannot be scanned as text.");
-        }
-
-        List<DetectedSpan> spans = new ArrayList<>();
         try {
-            for (DetectionRule rule : detectionRules) {
-                List<DetectedSpan> ruleSpans = rule.detect(text);
-                if (spans.size() + ruleSpans.size() > DetectionRule.MAX_MATCHES) {
-                    throw detectionLimitError();
-                }
-                spans.addAll(ruleSpans);
+            if (contentLength > MAX_FILE_BYTES) {
+                throw inputError(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "This file is larger than the 5 MiB limit.");
             }
-        } catch (DetectionLimitExceededException exception) {
-            throw detectionLimitError();
-        }
-        spans.sort(Comparator.comparingInt(DetectedSpan::start)
-                .thenComparingInt(DetectedSpan::end)
-                .thenComparing(span -> span.type().name()));
+            byte[] bytes = body.readNBytes(MAX_FILE_BYTES + 1);
+            if (bytes.length > MAX_FILE_BYTES) {
+                throw inputError(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "This file is larger than the 5 MiB limit.");
+            }
+            if (bytes.length == 0) {
+                throw inputError(HttpStatus.BAD_REQUEST, "EMPTY_FILE", "Choose a non-empty text file to scan.");
+            }
 
-        List<ScanFinding> findings = toFindings(text, spans);
-        return new ScanResponse(UUID.randomUUID(), findings);
+            int offset = hasUtf8Bom(bytes) ? 3 : 0;
+            String text = decodeUtf8(bytes, offset);
+            if (text.isEmpty()) {
+                throw inputError(HttpStatus.BAD_REQUEST, "EMPTY_FILE", "Choose a non-empty text file to scan.");
+            }
+            if (text.indexOf('\0') >= 0) {
+                throw inputError(HttpStatus.BAD_REQUEST, "NUL_BYTE", "This file contains a binary NUL byte and cannot be scanned as text.");
+            }
+            validateTextCharacters(text);
+            validateStructuredText(format, text);
+            List<DetectedSpan> spans = new ArrayList<>();
+            try {
+                for (DetectionRule rule : detectionRules) {
+                    List<DetectedSpan> ruleSpans = rule.detect(text);
+                    if (spans.size() + ruleSpans.size() > DetectionRule.MAX_MATCHES) {
+                        throw detectionLimitError();
+                    }
+                    spans.addAll(ruleSpans);
+                }
+            } catch (DetectionLimitExceededException exception) {
+                throw detectionLimitError();
+            }
+            spans.sort(Comparator.comparingInt(DetectedSpan::start)
+                    .thenComparingInt(DetectedSpan::end)
+                    .thenComparing(span -> span.type().name()));
+
+            List<ScanFinding> findings = toFindings(text, spans);
+            return new ScanResponse(UUID.randomUUID(), filename, format, findings);
+        } finally {
+            scanPermit.release();
+        }
     }
 
-    private static void validateFilename(String filename) {
+    private static String validateFilename(String filename) {
         if (filename == null || filename.isBlank()) {
-            throw inputError(HttpStatus.BAD_REQUEST, "MISSING_FILE_NAME", "Provide a .txt filename.");
+            throw inputError(HttpStatus.BAD_REQUEST, "MISSING_FILE_NAME", "Provide a supported text filename.");
         }
         if (filename.length() > 255 || filename.contains("/") || filename.contains("\\")
                 || filename.chars().anyMatch(Character::isISOControl)) {
-            throw inputError(HttpStatus.BAD_REQUEST, "INVALID_FILE_NAME", "Provide a plain .txt filename without a path.");
+            throw inputError(HttpStatus.BAD_REQUEST, "INVALID_FILE_NAME", "Provide a plain filename without a path.");
         }
-        if (!filename.toLowerCase(Locale.ROOT).endsWith(".txt")) {
-            throw inputError(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_FILE_TYPE", "Only .txt files are supported.");
+        return ScanFormatRegistry.formatOf(filename).orElseThrow(() ->
+                inputError(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_FILE_TYPE", "This file format is not supported."));
+    }
+
+    private void validateStructuredText(String format, String text) {
+        try {
+            if (format.equals("json")) {
+                objectMapper.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(text);
+            } else if (format.equals("xml")) {
+                DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+                factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+                factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+                factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+                factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+                factory.setXIncludeAware(false);
+                factory.setExpandEntityReferences(false);
+                factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+                factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+                var builder = factory.newDocumentBuilder();
+                builder.setEntityResolver((publicId, systemId) -> new InputSource(new StringReader("")));
+                builder.setErrorHandler(new org.xml.sax.helpers.DefaultHandler() {
+                    @Override public void warning(org.xml.sax.SAXParseException exception) throws org.xml.sax.SAXException { throw exception; }
+                    @Override public void error(org.xml.sax.SAXParseException exception) throws org.xml.sax.SAXException { throw exception; }
+                    @Override public void fatalError(org.xml.sax.SAXParseException exception) throws org.xml.sax.SAXException { throw exception; }
+                });
+                builder.parse(new InputSource(new StringReader(text)));
+            }
+        } catch (Exception exception) {
+            throw inputError(HttpStatus.BAD_REQUEST, "MALFORMED_STRUCTURED_TEXT", "The structured text is malformed or uses unsupported XML features.");
+        }
+    }
+
+    private static void validateTextCharacters(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if ((c < 0x20 && c != '\n' && c != '\r' && c != '\t' && c != '\f') || c == 0x7f) {
+                throw inputError(HttpStatus.BAD_REQUEST, "BINARY_CONTENT", "This file contains binary control data and cannot be scanned as text.");
+            }
         }
     }
 
