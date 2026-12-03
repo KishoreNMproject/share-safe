@@ -16,6 +16,8 @@
 | `rg -n "innerHTML|localStorage|sessionStorage|https?://|console\." src/main/resources/static` | No matches in browser source: no unsafe HTML insertion, browser storage, external URL, or client console logging. `rg` returned its normal no-match status. |
 | GUI click-through attempt via installed computer-use bridge | Could not run: native pipe unavailable, including after one retry/reset. No screenshot or visual-browser result is claimed. A dependency-free fake-DOM integration test exercises the actual `app.js` selection→scan→review→redact→download→reset event flow; HTTP/static assets were separately exercised against both runtimes. |
 | `data/db.json`, `pom.xml`, synthetic fixture, and external traffic | No `data/db.json` existed or was changed; `pom.xml` is unchanged; temporary synthetic file under ignored `target` was removed. No external endpoint was contacted. No real personal data or secret was used. |
+| `git diff --check`, `git diff --cached --check` | Passed before the implementation commit; no whitespace errors. |
+| `7d0415db8e8f7f6591db41f998d25e00a0f5d026` | Local commit `Add browser scan and redaction workflow`; no push or PR. The initial post-commit `git status --short --branch` was clean. |
 | Model and reasoning effort | Not exposed in this session; no identifier or effort is claimed. |
 
 Browser workflow code and docs are implemented and the current focused/full suites pass. Remaining limitations: no graphical browser QA due unavailable native bridge, no formal release/live demo, no guarantee of complete detection, and Maven's local clean plugin cache remains incomplete. The Evidence Pack remains incomplete overall.
