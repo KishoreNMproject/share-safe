@@ -15,6 +15,7 @@ Prompt descriptions below summarize the user requests visible in the project con
 | 2026-12-02 | CP3 Test: establish the `.txt` scan contract with focused tests, correct lifecycle stage names, record evidence, and do not implement. | `TxtScanContractTest.java` and updated Evidence Pack; nine contract tests are expected red at the absent endpoint. |
 | 2026-12-02 | CP4 Fix: implement the agreed localhost `.txt` scan API, run detector/contract tests, review security and performance, update docs/evidence, and locally commit. | Scan endpoint, validation, five deterministic finding types, tests, and documentation completed; focused/full tests, package build, localhost smoke check passed; implementation commit `405ee92`. |
 | 2026-12-02 | Review lifecycle task: inspect the full project, complete the root README, verify instructions, fix review defects, update evidence, and commit locally without starting CP5. | Review found/fixed wildcard content-type acceptance and stale home-page copy; README and security/privacy accuracy updates completed; tests, commands, API examples, and local runtime verified. Commit references follow after commit. |
+| 2026-12-03 | First usable browser workflow request: implement local file selection, scan, finding review, explicit selected redaction, separate download, responsive accessible UI, tests, accurate docs, and local commits. | Current task adds a dependency-free browser workflow around the existing API; no backend API change or dependency was needed. Verification and commits will be recorded after completion. |
 
 ## Model and Reasoning Observability
 
@@ -59,3 +60,12 @@ Prompt descriptions below summarize the user requests visible in the project con
 - Added a root `README.md` with verified Windows setup/run/build instructions, API examples, current implementation boundaries, structure, and roadmap. No dependencies or feature scope were changed.
 - Security documentation now separates implemented CP4 behavior from future retention, UI, and redaction controls. Product requirements are labeled as the broader approved target.
 - No owner decision was needed. The Review lifecycle stage is complete for the current repository; the next lifecycle stage is Ship. CP5 Pull Request remains not started.
+
+## Browser Workflow Decisions (2026-12-03)
+
+- Keep `POST /api/scans` unchanged. The browser posts the selected `File` bytes only after an explicit Scan action and holds the selected `File`, decoded text, findings, selected IDs, and output in page memory. No server-side scan store or sanitized-output endpoint is introduced.
+- Findings begin unselected. Users must explicitly select each item or select all before redaction. An empty selection cannot produce a sanitized download.
+- Redaction uses the API's zero-based, end-exclusive UTF-16 offsets and processes ranges from right to left. Duplicate and overlapping selected spans merge to their union and become one `[REDACTED]` marker. Original line-break sequences within the union are preserved after the marker; unaffected text and line breaks remain in place.
+- A leading BOM is excluded from API span coordinates but retained in the sanitized download. A non-ASCII source filename remains visible to the user and is used for the local download name; the request header gets an ASCII-safe `.txt` basename for Fetch compatibility.
+- Use Node's built-in `node:test` runner for workflow logic and existing JUnit/Spring tests for API/shell behavior. No JS framework, browser driver, npm package, or Maven dependency was added. The installed computer-use bridge failed to connect to its native pipe, so a graphical click-through could not be completed; API/runtime and unit coverage are recorded separately.
+- All examples and fixtures remain synthetic; the running app and all HTTP smoke checks target localhost only. No owner decision beyond the explicit feature request was needed.

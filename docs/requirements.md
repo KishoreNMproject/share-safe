@@ -1,27 +1,26 @@
 # ShareSafe MVP Requirements
 
 **Product:** ShareSafe — “Inspect. Sanitize. Share with confidence.”  
-**Purpose:** A local-first Windows web application for finding likely sensitive text, letting the user review and select findings, and downloading a sanitized copy. This MVP is an assistive scanner, not a guarantee that a file is safe to publish.
+**Purpose:** A local-first Windows application that helps people find likely sensitive information in text files, review findings, redact selected values, and download a separate copy. It is an assistive tool, not a guarantee that a file is safe to share.
 
-These are the approved MVP target requirements. The current implementation is narrower: it provides a localhost `.txt` scanning API with structured findings, but no browser scan/review UI, scan-state retention, redaction, or sanitized download.
+## Current implementation
 
-## Scope and Assumptions
+The application currently provides a responsive same-origin browser workflow for selecting one `.txt` file, explicitly scanning it through the localhost API, reviewing structured findings, selecting findings, redacting selected spans in browser memory, and downloading a separate `.sanitized.txt` file. No server-side scan store or sanitized-output endpoint is used. The application binds only to `127.0.0.1:8080`.
 
-- Run the application on the user's Windows computer, bound only to IPv4 loopback (`127.0.0.1`). The interface and file data must not be reachable from other computers or sent to external services.
-- Initial input is UTF-8 text (optional UTF-8 BOM) from an explicit extension allowlist: `.txt`, `.md`, `.csv`, `.json`, `.xml`, `.yaml`, `.yml`, `.properties`, `.log`, `.html`, `.css`, `.js`, `.java`, `.py`, `.sh`, and `.sql`. This list is a product boundary, not a claim that every file with these extensions is valid text.
-- Reject files over 5 MiB, malformed UTF-8, and inputs containing NUL bytes. Do not support archives, PDFs, office documents, images, OCR, or arbitrary binary data in this version.
-- Use deterministic local rules for email addresses, phone-like values, credential assignments, likely API tokens, and recognized PEM private-key blocks. Detection is heuristic and may miss secrets or return false positives.
+## User stories and acceptance criteria
 
-## User Stories and Acceptance Criteria
+1. **Select a file.** The user selects a `.txt` file. The UI shows its name and size, rejects empty or over-5-MiB input before scanning, and never submits automatically. The server independently enforces the contract.
+2. **Scan locally.** The user initiates scanning. The browser sends raw bytes to same-origin `POST /api/scans`; loading, validation, server, and network failures are communicated without claiming success. The server accepts strict UTF-8 with an optional leading BOM and rejects NUL, malformed, empty, unsupported, and oversized input.
+3. **Review findings.** The UI displays detection type, minimal context, line, column, and selection control for each finding. It supports individual selection, select all, and deselect all, shows detected/selected counts, and explains an empty result. Context is rendered as text, not HTML.
+4. **Create a sanitized copy.** Findings begin unselected. Only explicitly selected findings are replaced with `[REDACTED]`, using zero-based, end-exclusive UTF-16 offsets. Processing is from right to left. Duplicate or overlapping selected ranges merge into one replacement; line-break sequences inside selected spans are retained after the replacement. Unselected content and other line endings remain unchanged. An empty selection cannot create a download.
+5. **Download without modifying the source.** The browser creates a separate Blob named from the source, for example `notes.sanitized.txt`. It never opens the original for writing; the server never stores the source or sanitized output. A leading BOM is retained in the downloaded copy.
+6. **Keep work private.** File bytes go only to the localhost application after explicit scan action. Original file, decoded text, findings, and output live temporarily in browser memory; request text lives in bounded JVM memory only while processing. No external service receives content.
+7. **Use an accessible interface.** Controls are labeled and keyboard-operable, focus is visible, status and errors are announced, findings are safely rendered, and the layout reflows for mobile widths.
 
-1. **Select and scan a file.** The user chooses one supported file and requests a scan. The server enforces the size, extension, UTF-8, and binary checks before scanning. Invalid or unsupported input is rejected with a clear, actionable message; processing does not crash or persist the upload.
-2. **Review findings.** The user sees each finding's category, location, and enough safely escaped context to identify it. Findings are selectable individually. No content is executed as markup or script.
-3. **Choose redactions.** The user can select any subset of findings. An empty selection cannot produce a falsely presented sanitized result; the UI explains that nothing will be redacted.
-4. **Download a sanitized copy.** ShareSafe replaces only selected detected spans and returns a distinctly named copy such as `notes.sanitized.txt`. The original path and bytes remain untouched. Newlines within multi-line matches are preserved so the surrounding file layout remains understandable.
-5. **Keep work local.** The web server listens on `127.0.0.1` only, does not use external processing services, and retains uploaded text only in bounded process memory for the active scan. Scan state expires after a short idle period (initial target: 10 minutes) and is discarded on application exit.
-6. **Reject unsafe inputs.** Binary, malformed, oversized, and unsupported files produce an error response and human-readable UI message. Error messages do not echo file contents or detected values.
-7. **Use the interface accessibly.** Core select, scan, review, selection, and download flows work by keyboard, use labeled controls and visible focus, announce status/errors to assistive technology, and reflow to a narrow viewport without horizontal page scrolling.
+## Detection and scope limits
 
-## Non-Goals
+Deterministic rules recognize basic email forms, phone-like values, common credential assignments, selected API-token formats, and PEM private-key blocks. They can miss values or flag ordinary text. ShareSafe does not claim comprehensive detection or a guaranteed-safe output. The first supported file format is `.txt`; archives, PDFs, office documents, image OCR, and other extensions are out of scope.
 
-No cloud service, accounts, database, file history, collaboration, upload telemetry, OCR, non-text parsing, automatic redaction without review, or claim of complete detection. The application does not modify files in place.
+## Non-goals
+
+No cloud processing, external AI, accounts, database, file history, collaboration, analytics, telemetry, in-place modification, or automatic redaction without user selection. Refreshing or closing the page clears the browser review state; no server-side scan history is retained.

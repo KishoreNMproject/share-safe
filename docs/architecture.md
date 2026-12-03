@@ -1,47 +1,47 @@
 # ShareSafe MVP Architecture
 
-## Selected Stack and Dependencies
+## Stack and dependencies
 
-Use a single Java 21 Spring Boot 3.5.7 application built with Maven. This release is the initial project version and is pinned by the Maven parent. Serve a same-origin static interface made with HTML, CSS, and vanilla JavaScript from Spring Boot's static resources. Use JUnit 5 through Spring Boot's test starter.
+ShareSafe is one Java 21 / Spring Boot 3.5.7 application built with Maven. Spring Boot serves the same-origin HTML, CSS, and vanilla JavaScript UI and the localhost API. JUnit 5 and Spring test support come from `spring-boot-starter-test`. The browser workflow uses Node's built-in test runner for tests; it adds no runtime or npm dependency. No database, JavaScript framework, or external service is used.
 
-Foundational dependencies:
+## Runtime boundary and module map
 
-| Coordinate | Scope | Purpose |
-| --- | --- | --- |
-| `org.springframework.boot:spring-boot-starter-web` | Runtime | Embedded HTTP server, Spring MVC upload/download endpoints, and static resource serving. Its standard logging support is transitive; do not log scanned values or add another logging dependency. |
-| `org.springframework.boot:spring-boot-starter-test` | Test | JUnit Jupiter and Spring test support for unit and HTTP integration tests. |
+The application binds only to `127.0.0.1:8080`. The local request filter checks Host and same-origin requests, sets a restrictive CSP and no-store headers, and blocks cross-origin state-changing requests. Static assets and API requests share the same origin.
 
-Use the Spring Boot Maven parent/BOM to manage compatible versions and `spring-boot-maven-plugin` to run/package the application; the plugin is build tooling, not an application dependency. Use Java standard libraries for regex, UTF-8 decoding, and file-name handling. Do not add a database, security framework, JavaScript library, OCR/parser package, or logging dependency for the MVP. Any additional dependency after the initial approved bootstrap requires owner approval.
+- `com.sharesafe`: Spring Boot entry point.
+- `com.sharesafe.web`: home/status routes, local request checks, security headers, scan endpoint, and safe error mapping.
+- `com.sharesafe.scan`: raw `.txt` byte limits, filename/type validation, strict UTF-8 decoding, scan orchestration, response models, and finding spans.
+- `com.sharesafe.detection`: deterministic email, phone-like, credential-assignment, likely API-token, and PEM private-key rules.
+- `com.sharesafe.redaction`: reserved Java package; server-side redaction is not implemented or needed by the current browser workflow.
+- `com.sharesafe.storage`: reserved Java package; no server-side scan store exists.
+- `src/main/resources/static/index.html`: accessible file selection, scan, findings review, redaction, download, and reset interface.
+- `src/main/resources/static/app.js`: DOM interaction, accessible rendering using `textContent`, status and download actions.
+- `src/main/resources/static/workflow.js`: browser-memory workflow state, validation, API call, finding selection, UTF-16 redaction, overlap handling, and output naming.
+- `src/main/resources/static/styles.css`: responsive UI styling and visible focus treatments.
+- `src/test/java`: JUnit shell and scan API contract tests.
+- `src/test/js/workflow.test.cjs`: dependency-free Node tests for browser workflow logic.
 
-## Deployment and Module Responsibilities
+## File and data flow
 
-This is one local process, not a distributed service. The application binds to `127.0.0.1:8080`; startup fails if that binding cannot be established. The `web` request filter rejects unrecognized Host values, rejects cross-origin requests, and adds the documented security headers. Do not enable remote management endpoints, CORS, or external telemetry. Serve the UI from the same origin.
+1. The user selects one `.txt` file. The UI checks the extension, non-empty size, and 5 MiB inclusive limit; it sends nothing until the user chooses **Scan file**.
+2. The browser posts the original `File` bytes to same-origin `POST /api/scans` as `application/octet-stream`, with `X-File-Name`. Non-ASCII source names use a safe ASCII request basename for browser header compatibility; the local UI retains the original name for display and the download. The server repeats validation and scans strictly decoded UTF-8 locally.
+3. The server returns an opaque scan ID and structured findings. Spans are zero-based, end-exclusive UTF-16 code-unit offsets into decoded text after an optional leading BOM; line/column are one-based and columns count Unicode code points.
+4. The browser decodes the selected file with fatal UTF-8 handling and holds its decoded text, findings, and selections in page memory only. Findings start unselected and are rendered as text, never markup.
+5. On explicit user action, the browser replaces selected ranges with `[REDACTED]`. Ranges are applied from right to left; overlapping or duplicate spans are merged into one replacement. Original line-break sequences inside selected spans are retained after the marker; all unselected text and line breaks remain unchanged.
+6. The browser creates a separately named `.sanitized.txt` Blob and starts a user-initiated download. Neither original nor sanitized content is written by the server. The original `File` is never opened for writing or changed. Reset clears workflow references and UI state.
 
-Current package/resource map:
+Content exists temporarily in browser memory and, during the request, in bounded local JVM memory. The scan service does not persist content after its response. No external service receives file content, findings, or sanitized data.
 
-- `com.sharesafe`: Spring Boot application entry point.
-- `com.sharesafe.web`: serves the home page and `/api/status`, enforces local Host/Origin checks and security headers, exposes `POST /api/scans`, and maps safe scan errors to JSON.
-- `com.sharesafe.scan`: bounds and validates raw `.txt` request bytes, strictly decodes UTF-8 (stripping one leading BOM), orchestrates detection, and returns the scan/finding response. The current endpoint retains no scan or raw content after responding.
-- `com.sharesafe.detection`: modular deterministic rules for email, phone-like values, credential assignments, likely API tokens, and recognized PEM private-key blocks. Finding spans use zero-based, end-exclusive UTF-16 offsets; line and column are one-based with code-point columns.
-- `com.sharesafe.redaction`: package placeholder for selected-finding validation and output creation; no redaction behavior yet.
-- `com.sharesafe.storage`: package placeholder for bounded process-local scan state; no store behavior yet.
-- `src/main/resources/static`: accessible HTML, CSS, and vanilla JavaScript home/status UI. Future findings and snippets must use DOM `textContent`; never inject scanned text as HTML. The UI does not yet submit scans or render findings.
-- `src/test/java/com/sharesafe`: JUnit shell integration tests and `.txt` scan contract/acceptance tests.
+## Build and verification
 
-Keep these as package boundaries in one application until measured needs justify a separately approved design.
+```powershell
+mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test
+node --test src/test/js/workflow.test.cjs src/test/js/app.test.cjs
+mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package
+```
 
-## File Processing and Redaction Flow
+The Maven parent manages Spring dependency versions. `spring-boot-maven-plugin` is build tooling, not an application dependency. New dependencies require owner approval.
 
-1. The current API accepts `POST /api/scans` with raw `application/octet-stream` bytes and a plain basename in `X-File-Name`. It accepts `.txt` only for this first slice. Multipart upload is not used.
-2. The web/scan path rejects content types other than `application/octet-stream`, invalid/path-like filenames, empty files, files over 5 MiB, malformed UTF-8, and NUL bytes. The byte length is checked before reading when available; otherwise the stream is read only through 5 MiB plus one byte. A single leading UTF-8 BOM is removed before decoding and offsets are calculated.
-3. Deterministic detection rules run locally. The API returns an opaque scan ID, opaque finding IDs, one category per finding, zero-based/end-exclusive UTF-16 spans, one-based line and code-point column, and short context. Private-key context is replaced with a fixed label. Long finding values do not appear in context; finding count is bounded. Errors are fixed safe JSON and never echo input.
-4. Current scanning is synchronous: request bytes/text are used in bounded process memory and are not stored after the response. No file path is opened and the original cannot be modified by this API. The storage package remains a future boundary for an approved review/redaction lifecycle.
-5. Browser scan submission and finding rendering, retained scan state, redaction, and sanitized downloads are not implemented. The diagram describes the broader approved MVP target; these later flows remain planned.
+## Limitations
 
-## Commands and Verification
-
-In this Windows environment, Java reports `user.home` as `C:\`, so pass `-Dmaven.repo.local=$env:USERPROFILE\.m2\repository` to use the existing user Maven cache. Run `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` for JUnit tests, `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package` to test and package the executable JAR, and `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" spring-boot:run` to start local development at `http://127.0.0.1:8080/`. The status endpoint is `http://127.0.0.1:8080/api/status`; scanning is available through `POST http://127.0.0.1:8080/api/scans`.
-
-## Initial Test Strategy
-
-The shell suite verifies home/status, loopback binding, and security headers. Scan contract tests use synthetic data for input validation, bounds, structured findings, detector categories, offsets, and unchanged source fixtures. Future review/redaction work should add tests for retained scan expiry/capacity, overlapping spans, selected-only redaction, newline preservation, and keyboard-accessible findings UI. Never use real secrets or personal data in fixtures. No coverage threshold is set.
+Detection is deterministic and heuristic; it can miss sensitive data or flag ordinary text. A successful scan or sanitized filename does not guarantee safety. Findings are not persisted server-side, so leaving/reloading the page clears the review state. Browser memory, downloads, OS paging, crash dumps, or a compromised computer remain outside ShareSafe's protection. No automated browser-driving dependency is included; workflow logic is exercised with Node's built-in test runner.

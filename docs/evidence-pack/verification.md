@@ -1,5 +1,25 @@
 # Verification and Artifact Log
 
+## Browser Workflow Build, Test, Debug, and Review (2026-12-03)
+
+| Command / check | Observed result |
+| --- | --- |
+| `node --test src/test/js/workflow.test.cjs src/test/js/app.test.cjs` | Passed: 16 tests, 0 failures. Covers client validation, explicit-only scan submission, API/network errors, no findings and empty-results UI, loading, finding selection, selected-only redaction, UTF-16/emoji, LF/CRLF, multiline spans, overlaps, output name/content, BOM, DOM text rendering, UI download action, and reset. |
+| `node --check src/main/resources/static/app.js`; `node --check src/main/resources/static/workflow.js` | Both JavaScript files passed syntax checks. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" -Dtest=TxtScanContractTest test` | Passed: 17 scanner contract tests, 0 failures/errors/skips. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` | Passed: 22 JUnit tests, 0 failures/errors/skips (5 shell/static-resource tests and 17 scan tests). |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" clean package` | Failed before tests: cached `maven-clean-plugin:3.4.1` lacked `org/codehaus/plexus/util/Os`. No download was attempted. |
+| Verify `target` resolves to the project root's ignored `target/`; remove generated output; run `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package` | Passed from an empty `target`: recompiled 24 Java sources and 2 Java test sources; all 22 JUnit tests passed; executable JAR repackaged. No application dependency was added. |
+| Live development runtime: `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" spring-boot:run` | Started on port 8080. Home page and `/workflow.js` and `/app.js` returned HTTP 200; synthetic POST returned one `EMAIL` finding with UTF-16 span 8..24. `netstat` showed `127.0.0.1:8080`; process was stopped. |
+| Packaged runtime: `java -jar .\target\sharesafe-0.1.0-SNAPSHOT.jar` | Started; home, workflow asset, `/api/status` (`UP`), and synthetic scan request succeeded. Listener was `127.0.0.1:8080`; Ctrl+C stopped the app. |
+| `python -c "import xml.etree.ElementTree as ET; ET.parse('docs/architecture.svg')..."` | Passed; diagram is well-formed XML. |
+| `rg -n "innerHTML|localStorage|sessionStorage|https?://|console\." src/main/resources/static` | No matches in browser source: no unsafe HTML insertion, browser storage, external URL, or client console logging. `rg` returned its normal no-match status. |
+| GUI click-through attempt via installed computer-use bridge | Could not run: native pipe unavailable, including after one retry/reset. No screenshot or visual-browser result is claimed. A dependency-free fake-DOM integration test exercises the actual `app.js` selection→scan→review→redact→download→reset event flow; HTTP/static assets were separately exercised against both runtimes. |
+| `data/db.json`, `pom.xml`, synthetic fixture, and external traffic | No `data/db.json` existed or was changed; `pom.xml` is unchanged; temporary synthetic file under ignored `target` was removed. No external endpoint was contacted. No real personal data or secret was used. |
+| Model and reasoning effort | Not exposed in this session; no identifier or effort is claimed. |
+
+Browser workflow code and docs are implemented and the current focused/full suites pass. Remaining limitations: no graphical browser QA due unavailable native bridge, no formal release/live demo, no guarantee of complete detection, and Maven's local clean plugin cache remains incomplete. The Evidence Pack remains incomplete overall.
+
 ## Review Lifecycle Stage (2026-12-02)
 
 | Command / check | Observed result |

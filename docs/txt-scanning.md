@@ -28,7 +28,7 @@ Only `.txt` is accepted by this first slice. The maximum input is 5 MiB inclusiv
 }
 ```
 
-Span offsets are zero-based UTF-16 code-unit offsets, with an exclusive end. Line numbers are one-based; columns are one-based Unicode code-point positions within the line. The response includes a small context around ordinary findings; private-key content is represented by a fixed label, and unusually long values are not copied into context. Finding IDs are opaque output identifiers; the current slice has no follow-up review or redaction endpoint.
+Span offsets are zero-based UTF-16 code-unit offsets, with an exclusive end. Line numbers are one-based; columns are one-based Unicode code-point positions within the line. The response includes a small context around ordinary findings; private-key content is represented by a fixed label, and unusually long values are not copied into context. Finding IDs are opaque output identifiers. The browser retains the response only in page memory for user review; there is no server-side scan store or follow-up API endpoint.
 
 ## Detection categories
 
@@ -44,4 +44,4 @@ Rules are deterministic heuristics. They can produce false positives and miss se
 
 Errors use JSON `{ "code": "...", "message": "..." }`. Current codes include `MISSING_FILE_NAME`, `INVALID_FILE_NAME`, `UNSUPPORTED_FILE_TYPE`, `UNSUPPORTED_MEDIA_TYPE`, `FILE_TOO_LARGE`, `EMPTY_FILE`, `INVALID_UTF8`, `NUL_BYTE`, and `TOO_MANY_FINDINGS`. Messages do not include file content or the submitted filename.
 
-This API does not store scan text, make external calls, alter the original file, redact content, or provide a browser scan/review UI. The UI currently shows ShareSafe identity and status only.
+The browser UI selects a local file and sends it only to this same-origin localhost endpoint after the user selects **Scan file**. It displays findings as text, lets the user select findings, and redacts selected UTF-16 spans locally in browser memory. A separate `.sanitized.txt` Blob is offered for download; the server does not receive or store the sanitized content. The API itself does not store scan text, make external calls, or open/alter the original file. Detection is heuristic and cannot guarantee that every sensitive value was found.
