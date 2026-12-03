@@ -13,6 +13,14 @@ function makeFile(name, text) {
     };
 }
 
+function makeByteFile(name, bytes) {
+    return {
+        name,
+        size: bytes.length,
+        arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+    };
+}
+
 function response(body, ok = true, status = 200) {
     return { ok, status, json: async () => body };
 }
@@ -77,12 +85,45 @@ test('reports safe API and network failures without claiming a successful scan',
     assert.equal(networkState.scan, null);
 });
 
+test('rejects unreadable API JSON, malformed UTF-8, and NUL data with safe errors', async () => {
+    const unreadable = createWorkflow({ fetchImpl: async () => ({ ok: true, json: async () => { throw new Error('raw internal error'); } }) });
+    unreadable.selectFile(makeFile('unreadable.txt', 'text'));
+    assert.match((await unreadable.scan()).error, /unreadable response/i);
+
+    for (const [name, bytes, expected] of [
+        ['invalid.txt', Uint8Array.from([0xC3, 0x28]), /UTF-8/],
+        ['nul.txt', Uint8Array.from([0x61, 0x00, 0x62]), /binary data/]
+    ]) {
+        const workflow = createWorkflow({ fetchImpl: async () => response({ scanId: 'scan-input-check', findings: [] }) });
+        workflow.selectFile(makeByteFile(name, bytes));
+        const state = await workflow.scan();
+        assert.match(state.error, expected);
+        assert.equal(state.scan, null);
+    }
+});
+
 test('handles a successful scan with no findings', async () => {
     const workflow = createWorkflow({ fetchImpl: async () => response({ scanId: 'scan-empty', findings: [] }) });
     workflow.selectFile(makeFile('clean.txt', 'ordinary text'));
     const state = await workflow.scan();
     assert.deepEqual(state.scan.findings, []);
     assert.equal(state.selectedIds.size, 0);
+});
+
+test('rejects malformed finding data and duplicate finding identifiers', async () => {
+    for (const findings of [
+        [finding('duplicate', 0, 1), finding('duplicate', 1, 2)],
+        [finding('bad-line', 0, 1, { line: 0 })],
+        [finding('bad-context', 0, 1, { context: { text: 'not text' } })],
+        [finding('zero-length', 1, 1)],
+        [finding('out-of-range', 0, 3)]
+    ]) {
+        const workflow = createWorkflow({ fetchImpl: async () => response({ scanId: 'scan-malformed', findings }) });
+        workflow.selectFile(makeFile('malformed.txt', 'ab'));
+        const state = await workflow.scan();
+        assert.equal(state.scan, null);
+        assert.match(state.error, /invalid/i);
+    }
 });
 
 test('exposes a loading state while the scan request is pending', async () => {
@@ -94,6 +135,45 @@ test('exposes a loading state while the scan request is pending', async () => {
     resolveRequest(response({ scanId: 'scan-pending', findings: [] }));
     await pending;
     assert.equal(workflow.state.scanning, false);
+});
+
+test('ignores a scan response that arrives after reset', async () => {
+    let resolveRequest;
+    const workflow = createWorkflow({ fetchImpl: () => new Promise((resolve) => { resolveRequest = resolve; }) });
+    workflow.selectFile(makeFile('pending.txt', 'synthetic'));
+    const pending = workflow.scan();
+    workflow.reset();
+    resolveRequest(response({ scanId: 'stale-scan', findings: [finding('stale', 0, 1)] }));
+    await pending;
+    assert.equal(workflow.state.file, null);
+    assert.equal(workflow.state.scan, null);
+    assert.equal(workflow.state.scanning, false);
+});
+
+test('ignores an old scan response after the selected file is replaced', async () => {
+    let resolveRequest;
+    const workflow = createWorkflow({ fetchImpl: () => new Promise((resolve) => { resolveRequest = resolve; }) });
+    workflow.selectFile(makeFile('first.txt', 'first content'));
+    const pending = workflow.scan();
+    workflow.selectFile(makeFile('second.txt', 'second content'));
+    resolveRequest(response({ scanId: 'stale-scan', findings: [] }));
+    await pending;
+    assert.equal(workflow.state.file.name, 'second.txt');
+    assert.equal(workflow.state.scan, null);
+    assert.equal(workflow.state.scanning, false);
+});
+
+test('does not send a second scan request while one is in progress', async () => {
+    let calls = 0;
+    let resolveRequest;
+    const workflow = createWorkflow({ fetchImpl: () => { calls += 1; return new Promise((resolve) => { resolveRequest = resolve; }); } });
+    workflow.selectFile(makeFile('pending.txt', 'ordinary'));
+    const first = workflow.scan();
+    const secondState = await workflow.scan();
+    assert.equal(calls, 1);
+    assert.equal(secondState.scanning, true);
+    resolveRequest(response({ scanId: 'single-scan', findings: [] }));
+    await first;
 });
 
 test('supports individual selection, deselection, select all, and deselect all', async () => {
@@ -149,6 +229,20 @@ test('merges overlapping and duplicate selected spans deterministically', async 
     assert.equal(workflow.redact(), '01[REDACTED]89');
 });
 
+test('redacts adjacent selected spans independently and leaves unselected spans untouched', async () => {
+    const workflow = createWorkflow({ fetchImpl: async () => response({ scanId: 'scan-adjacent', findings: [
+        finding('first', 0, 2), finding('second', 2, 4), finding('third', 5, 7)
+    ] }) });
+    const original = makeFile('adjacent.txt', 'aabb cc');
+    const originalBytes = await original.arrayBuffer();
+    workflow.selectFile(original);
+    await workflow.scan();
+    workflow.toggleFinding('first', true);
+    workflow.toggleFinding('second', true);
+    assert.equal(workflow.redact(), '[REDACTED][REDACTED] cc');
+    assert.deepEqual(new Uint8Array(await original.arrayBuffer()), new Uint8Array(originalBytes));
+});
+
 test('requires at least one explicit selection before redaction', async () => {
     const workflow = createWorkflow({ fetchImpl: async () => response({ scanId: 'scan-none', findings: [finding('f', 0, 1)] }) });
     workflow.selectFile(makeFile('one.txt', 'x'));
@@ -171,7 +265,7 @@ test('creates a separate sanitized filename and content', async () => {
 test('preserves a leading UTF-8 BOM in the sanitized copy', async () => {
     const bytes = Uint8Array.from([0xEF, 0xBB, 0xBF, ...encoder.encode('alice@example.test')]);
     const workflow = createWorkflow({ fetchImpl: async () => response({ scanId: 'scan-bom', findings: [finding('f', 0, 18)] }) });
-    workflow.selectFile({ name: 'bom.txt', size: bytes.length, arrayBuffer: async () => bytes.buffer });
+    workflow.selectFile(makeByteFile('bom.txt', bytes));
     await workflow.scan();
     workflow.toggleFinding('f', true);
     workflow.redact();

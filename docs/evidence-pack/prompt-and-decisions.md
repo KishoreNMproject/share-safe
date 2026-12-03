@@ -16,6 +16,7 @@ Prompt descriptions below summarize the user requests visible in the project con
 | 2026-12-02 | CP4 Fix: implement the agreed localhost `.txt` scan API, run detector/contract tests, review security and performance, update docs/evidence, and locally commit. | Scan endpoint, validation, five deterministic finding types, tests, and documentation completed; focused/full tests, package build, localhost smoke check passed; implementation commit `405ee92`. |
 | 2026-12-02 | Review lifecycle task: inspect the full project, complete the root README, verify instructions, fix review defects, update evidence, and commit locally without starting CP5. | Review found/fixed wildcard content-type acceptance and stale home-page copy; README and security/privacy accuracy updates completed; tests, commands, API examples, and local runtime verified. Commit references follow after commit. |
 | 2026-12-03 | First usable browser workflow request: implement local file selection, scan, finding review, explicit selected redaction, separate download, responsive accessible UI, tests, accurate docs, and local commits. | Current task adds a dependency-free browser workflow around the existing API; no backend API change or dependency was needed. Verification and commits will be recorded after completion. |
+| 2026-12-03 | Release Readiness Review: independently audit the current workflow, security/privacy, accessibility, docs, and release evidence; fix reproducible defects, verify actual runtime, prepare a synthetic demo, and do not claim Ship or CP5. | Review found duplicate finding IDs accepted and an in-flight scan could restore state after reset; focused regression tests reproduced both before fixes. Graphical browser inventory was unavailable. |
 
 ## Model and Reasoning Observability
 
@@ -69,3 +70,14 @@ Prompt descriptions below summarize the user requests visible in the project con
 - A leading BOM is excluded from API span coordinates but retained in the sanitized download. A non-ASCII source filename remains visible to the user and is used for the local download name; the request header gets an ASCII-safe `.txt` basename for Fetch compatibility.
 - Use Node's built-in `node:test` runner for workflow logic and existing JUnit/Spring tests for API/shell behavior. No JS framework, browser driver, npm package, or Maven dependency was added. The installed computer-use bridge failed to connect to its native pipe, so a graphical click-through could not be completed; API/runtime and unit coverage are recorded separately.
 - All examples and fixtures remain synthetic; the running app and all HTTP smoke checks target localhost only. No owner decision beyond the explicit feature request was needed.
+
+## Release Readiness Review Decisions (2026-12-03)
+
+- Reject malformed API responses before rendering or selection: require unique, non-empty IDs; a known detection type; positive integer line/column; text context; and valid non-empty spans within decoded UTF-16 text. This avoids ambiguous ID-keyed selection and untrusted malformed metadata.
+- Give each scan a generation token. Reset or selecting another file invalidates in-flight work; late success or failure must not restore old findings or errors. A repeated scan call while one is pending returns the current loading state and does not issue a second request.
+- Keep Clear available during scanning. It aborts the pending Fetch request and invalidates its generation so late async completion cannot repopulate cleared state.
+- Clear the native file input after capturing the selected `File`, so selecting the same path again emits a change event while the workflow retains the file in memory.
+- Keep app, API, request format, dependencies, and detector rules unchanged. These are client-side robustness corrections within the approved workflow.
+- Add a committed synthetic fixture and manual demo procedure with pre/post SHA-256 checks. The procedure has not been performed graphically; no screenshot/demo completion is claimed.
+- No browser executable, driver, automation package, or CUA surface was available. Automated Node tests and local HTTP/runtime checks are recorded separately from manual browser verification.
+- No owner approval was needed. Review is the active lifecycle stage and is complete after the final evidence update; Ship remains not started, and CP5 Pull Request remains not started.

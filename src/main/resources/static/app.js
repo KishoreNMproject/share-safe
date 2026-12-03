@@ -73,7 +73,6 @@
         const count = findings.length;
         const selected = state.selectedIds.size;
         elements.fileInput.disabled = state.scanning;
-        elements.resetButton.disabled = state.scanning;
         elements.scanButton.disabled = state.scanning || !state.file;
         elements.scanButton.textContent = state.scanning ? 'Scanning…' : 'Scan file';
 
@@ -115,6 +114,7 @@
     elements.fileInput.addEventListener('change', () => {
         const file = elements.fileInput.files && elements.fileInput.files[0];
         workflow.selectFile(file || null);
+        elements.fileInput.value = '';
         render();
     });
 

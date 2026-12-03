@@ -30,7 +30,7 @@ class FakeElement {
     get value() { return this._value || ''; }
 }
 
-function setupApp(scanFindings) {
+function setupApp(scanFindings, scanOverride) {
     const ids = [
         'file-input', 'selected-file', 'scan-button', 'reset-button', 'workflow-status', 'findings-panel',
         'finding-count', 'finding-tools', 'findings-list', 'no-findings', 'select-all-button',
@@ -58,6 +58,7 @@ function setupApp(scanFindings) {
     const fetchImpl = async (url, options) => {
         calls.push({ url, options });
         if (url === '/api/status') return response({ application: 'ShareSafe', status: 'UP' });
+        if (scanOverride) return scanOverride(url, options);
         return response({ scanId: 'scan-ui', findings: scanFindings || [
             { id: 'finding-ui', type: 'EMAIL', span: { start: 8, end: 24 }, line: 1, column: 9, context: findingText }
         ] });
@@ -103,6 +104,8 @@ test('browser UI scans only on explicit action, reviews safely, redacts selected
     await app.elements.get('download-button').trigger('click');
     const blobRecord = app.downloads.find((record) => record.blob);
     assert.equal(await blobRecord.blob.text(), 'Contact [REDACTED]');
+    assert.equal(blobRecord.blob.type, 'text/plain;charset=utf-8');
+    assert.deepEqual(app.downloads.find((record) => record.revoked), { revoked: 'blob:synthetic' });
     const anchor = app.created.find((element) => element.id === 'a');
     assert.equal(anchor.download, 'synthetic-report.sanitized.txt');
     assert.equal(anchor.clicked, true);
@@ -126,4 +129,51 @@ test('browser UI explains an empty scan and hides redaction controls', async () 
     assert.equal(app.elements.get('no-findings').hidden, false);
     assert.equal(app.elements.get('redact-button').hidden, true);
     assert.match(app.elements.get('workflow-status').textContent, /No likely sensitive values/);
+});
+
+test('clears the native picker after capturing a file so the same file can be selected again', async () => {
+    const app = setupApp([]);
+    const input = app.elements.get('file-input');
+    input.files = [app.file];
+    input.value = 'C:\\fakepath\\synthetic-report.txt';
+    await input.trigger('change');
+    assert.equal(input.value, '');
+    assert.equal(app.elements.get('selected-file').textContent, app.file.name + ' · ' + app.file.size + ' bytes');
+    input.files = [app.file];
+    await input.trigger('change');
+    assert.equal(app.elements.get('selected-file').textContent, app.file.name + ' · ' + app.file.size + ' bytes');
+    assert.equal(app.calls.filter((call) => call.url === '/api/scans').length, 0);
+});
+
+test('renders a hostile filename as plain text', async () => {
+    const app = setupApp([]);
+    app.file.name = '<img src=x onerror=alert(1)>.txt';
+    const input = app.elements.get('file-input');
+    input.files = [app.file];
+    await input.trigger('change');
+    const shown = app.elements.get('selected-file');
+    assert.match(shown.textContent, /^<img src=x onerror=alert\(1\)>\.txt/);
+    assert.equal(shown.children.length, 0);
+});
+
+test('allows clearing an in-flight scan and ignores its late response', async () => {
+    let resolveScan;
+    let scanOptions;
+    const app = setupApp([], (_url, options) => {
+        scanOptions = options;
+        return new Promise((resolve) => { resolveScan = resolve; });
+    });
+    const input = app.elements.get('file-input');
+    input.files = [app.file];
+    await input.trigger('change');
+    const pendingClick = app.elements.get('scan-button').trigger('click');
+    assert.equal(app.elements.get('reset-button').disabled, false);
+    await app.elements.get('reset-button').trigger('click');
+    assert.equal(input.files.length, 0);
+    assert.equal(app.elements.get('findings-panel').hidden, true);
+    resolveScan({ ok: true, json: async () => ({ scanId: 'late-ui-scan', findings: [] }) });
+    await pendingClick;
+    assert.equal(app.elements.get('findings-panel').hidden, true);
+    assert.equal(app.elements.get('selected-file').textContent, 'No file selected');
+    assert.equal(scanOptions.signal.aborted, true);
 });

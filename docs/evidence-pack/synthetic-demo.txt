@@ -1,0 +1,4 @@
+ShareSafe synthetic review fixture
+Contact: alex@example.test
+Credential example: password=synthetic-demo-value
+This file contains fake values for a local walkthrough only.

@@ -74,12 +74,23 @@
             error: null,
             scanning: false
         };
+        let scanGeneration = 0;
+        let scanController = null;
+
+        function invalidatePendingScan() {
+            scanGeneration += 1;
+            if (scanController) {
+                scanController.abort();
+                scanController = null;
+            }
+        }
 
         function getState() {
             return snapshot(state);
         }
 
         function selectFile(file) {
+            invalidatePendingScan();
             const validationError = validateFile(file);
             state = { ...state, file: validationError ? null : file, scan: null, originalText: null,
                 hadBom: false, selectedIds: new Set(), sanitizedText: null, error: validationError, scanning: false };
@@ -87,17 +98,22 @@
         }
 
         async function scan() {
+            if (state.scanning) return getState();
             if (!state.file) {
                 state = { ...state, error: state.error || 'Choose a valid .txt file before scanning.' };
                 return getState();
             }
             const file = state.file;
+            const generation = ++scanGeneration;
+            const controller = new AbortController();
+            scanController = controller;
             state = { ...state, scanning: true, error: null, scan: null, selectedIds: new Set(), sanitizedText: null };
             try {
                 const response = await fetchImpl('/api/scans', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': requestFilename(file.name) },
-                    body: file
+                    body: file,
+                    signal: controller.signal
                 });
                 let body;
                 try {
@@ -108,10 +124,12 @@
                 if (!response.ok) {
                     throw new Error(errorForCode(body && body.code));
                 }
-                if (!body || typeof body.scanId !== 'string' || !Array.isArray(body.findings)) {
+                if (generation !== scanGeneration) return getState();
+                if (!body || typeof body.scanId !== 'string' || body.scanId.length === 0 || !Array.isArray(body.findings)) {
                     throw new Error('The local scan service returned an invalid response.');
                 }
                 const bytes = new Uint8Array(await file.arrayBuffer());
+                if (generation !== scanGeneration) return getState();
                 const hadBom = bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF;
                 let originalText;
                 try {
@@ -122,16 +140,27 @@
                 if (originalText.includes('\0')) {
                     throw new Error(errorForCode('NUL_BYTE'));
                 }
+                const findingIds = new Set();
                 for (const finding of body.findings) {
-                    if (!finding || typeof finding.id !== 'string' || typeof finding.type !== 'string'
+                    if (!finding || typeof finding.id !== 'string' || finding.id.length === 0 || typeof finding.type !== 'string'
+                            || !['EMAIL', 'PHONE', 'CREDENTIAL', 'API_TOKEN', 'PRIVATE_KEY'].includes(finding.type)
+                            || findingIds.has(finding.id)
+                            || !Number.isInteger(finding.line) || finding.line < 1
+                            || !Number.isInteger(finding.column) || finding.column < 1
+                            || typeof finding.context !== 'string'
                             || !finding.span || !Number.isInteger(finding.span.start) || !Number.isInteger(finding.span.end)
                             || finding.span.start < 0 || finding.span.end <= finding.span.start
                             || finding.span.end > originalText.length) {
-                        throw new Error('The local scan service returned an invalid finding span.');
+                        throw new Error('The local scan service returned an invalid finding.');
                     }
+                    findingIds.add(finding.id);
                 }
+                if (generation !== scanGeneration) return getState();
+                scanController = null;
                 state = { ...state, scan: body, originalText, hadBom, selectedIds: new Set(), scanning: false, error: null };
             } catch (error) {
+                if (generation !== scanGeneration) return getState();
+                scanController = null;
                 state = { ...state, scan: null, originalText: null, selectedIds: new Set(), sanitizedText: null,
                     scanning: false, error: safeFailureMessage(error) };
             }
@@ -198,6 +227,7 @@
         }
 
         function reset() {
+            invalidatePendingScan();
             state = { file: null, scan: null, originalText: null, hadBom: false, selectedIds: new Set(),
                 sanitizedText: null, error: null, scanning: false };
             return getState();

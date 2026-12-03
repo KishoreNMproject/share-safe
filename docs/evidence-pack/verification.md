@@ -1,5 +1,29 @@
 # Verification and Artifact Log
 
+## Release Readiness Review (2026-12-03)
+
+| Command / check | Observed result |
+| --- | --- |
+| `git status --short --branch`; `git log -5 --oneline`; `rg --files` | Started on clean `main` at `2f0ecce`; latest browser workflow history includes `7d0415d`, `8b5f48c`, and `2f0ecce`. Source, tests, docs, and Evidence Pack were inspected. |
+| Baseline `node --test src/test/js/workflow.test.cjs src/test/js/app.test.cjs` | Passed before changes: 16 tests. |
+| Added duplicate-ID and reset-during-scan regression cases; `node --test src/test/js/workflow.test.cjs` before fix | Failed as expected: 2 failures. Duplicate finding IDs were accepted and a stale response repopulated cleared state. |
+| Same-file reselection regression in `app.test.cjs` before fix | Failed: the file picker retained its path, preventing a second selection of the same file from dispatching a changed value. The change handler now clears the native input after capturing the `File`; workflow state retains the reference. |
+| Reset-during-scan UI regression in `app.test.cjs` before fix | Failed: Reset was disabled while scanning. Reset is now available during a request; it aborts the browser fetch, clears state, and ignores any late completion. |
+| `node --test src/test/js/workflow.test.cjs src/test/js/app.test.cjs` (final) | Passed: 25 tests, 0 failures. Includes UTF-8/NUL and malformed API handling, malformed/duplicate finding data, stale scan completion after reset/replacement, request abort on reset, repeated scan guard, same-file reselection, hostile filename text rendering, selection, redaction ranges/Unicode/line endings, original-byte preservation, output name/content/MIME, URL revocation, and reset. |
+| `node --check src/main/resources/static/app.js`; `node --check src/main/resources/static/workflow.js`; `node --version` | Both syntax checks passed; Node v22.17.1. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" -Dtest=TxtScanContractTest test` | Passed: 17 tests, 0 failures/errors/skips. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` | Passed: 22 tests, 0 failures/errors/skips (5 shell and 17 scan tests). Mockito emitted a dynamic Java-agent warning; tests passed. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package` | Passed: 22 tests; executable JAR packaged. |
+| Packaged runtime smoke (`java -jar .\target\sharesafe-0.1.0-SNAPSHOT.jar`; localhost status/home/API requests) | Passed: `/api/status` was `UP`, home returned HTTP 200, synthetic scan returned `EMAIL` and `CREDENTIAL`; `netstat` showed `127.0.0.1:8080` listening. After stopping the logged ShareSafe PID, localhost refused connections. An earlier `Get-NetTCPConnection` check was denied by Windows; the separate `netstat` check succeeded. |
+| Browser capability inspection (`Get-Command` for Edge/Chrome/Firefox/Chromium and drivers; Node `require.resolve` for Playwright/Puppeteer/Selenium/jsdom; `cua.getState()`) | No installed browser executable/driver or Node browser automation package was found; CUA reported no browser/app surfaces and native pipe unavailable. No graphical walkthrough or screenshot is claimed. |
+| Static privacy/security searches in static JS and Java scan/web packages | No unsafe HTML insertion, browser persistence, remote URL, client logging, Java logging, or outbound HTTP client found. The only frontend network calls are same-origin `/api/status` and `/api/scans`. |
+| `python -c "import xml.etree.ElementTree as ET; ET.parse('docs/architecture.svg'); print('SVG XML valid')"` | Passed: SVG parsed as well-formed XML. |
+| Accessibility/responsive source review | Native labels/buttons, checkbox labels, live status, visible focus style, text wrapping, and a narrow-screen media query are present. No visual, screen-reader, keyboard, or viewport browser test was possible. |
+| `docs/evidence-pack/release-demo.md` and `synthetic-demo.txt` | Added a manual procedure using synthetic values and a SHA-256 check of the original fixture. The procedure is guidance, not executed graphical-demo evidence. |
+| Model / reasoning effort | Not exposed; no specific model identifier or effort is claimed. |
+
+The Review lifecycle stage is supported by the above inspection and verification. Ship is not complete; the Evidence Pack remains incomplete and CP5 Pull Request remains not started. Review fixes validate the API response model, abort and invalidate stale asynchronous scans after reset or file replacement, allow reset during scanning, and clear the file picker to permit selecting the same file again. No dependencies or backend behavior changed.
+
 ## Browser Workflow Build, Test, Debug, and Review (2026-12-03)
 
 | Command / check | Observed result |

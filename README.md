@@ -76,6 +76,8 @@ Open the same local URL and stop the JAR with **Ctrl+C**. ShareSafe binds to `12
 
 The browser creates the output from the original text held in page memory, using API UTF-16 offsets. Overlapping/duplicate selected spans become one `[REDACTED]` marker. Original line-break sequences are preserved, including inside a selected multiline span. The original is never modified. Review the downloaded copy before sharing; the rules can miss sensitive values or flag ordinary text, so a sanitized result is not a guarantee.
 
+For a repeatable synthetic walkthrough with an original-file hash check, see [the local demo procedure](docs/evidence-pack/release-demo.md). It has not yet been performed in a graphical browser in this environment.
+
 ## Scan API
 
 The browser uses `POST /api/scans` with:
