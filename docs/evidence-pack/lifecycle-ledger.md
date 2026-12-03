@@ -28,3 +28,5 @@ The lifecycle stage **Review** is distinct from CP5. Review is complete for the 
 ## Project evidence
 
 Product definition, diagram, and shell are in commit `f1d9d89`. CP3 tests and evidence are in commit `69218f7`; the CP3 commit-reference update is `a0c2604`. CP4 implementation is in `405ee92`, followed by the CP4 evidence update `b266b54`. Review, README, and evidence updates are in `862b9ac`, with its evidence reference in `dcf6b47`. The browser workflow is in `7d0415d`, and its Evidence Pack reference was recorded in follow-up commit `8b5f48c`. The Evidence Pack remains incomplete until release/demo evidence is available.
+
+Release-readiness fixes, regression tests, the synthetic walkthrough procedure, and review evidence were committed locally in `8100dd4748f81eaef4fc9831930174d88f4ada73`. No remote action was taken.

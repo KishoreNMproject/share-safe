@@ -20,6 +20,8 @@
 | `python -c "import xml.etree.ElementTree as ET; ET.parse('docs/architecture.svg'); print('SVG XML valid')"` | Passed: SVG parsed as well-formed XML. |
 | Accessibility/responsive source review | Native labels/buttons, checkbox labels, live status, visible focus style, text wrapping, and a narrow-screen media query are present. No visual, screen-reader, keyboard, or viewport browser test was possible. |
 | `docs/evidence-pack/release-demo.md` and `synthetic-demo.txt` | Added a manual procedure using synthetic values and a SHA-256 check of the original fixture. The procedure is guidance, not executed graphical-demo evidence. |
+| `git diff --check`; `git diff --cached --check`; `git status --short --branch`; final diff review | Passed before commit; only the listed ShareSafe UI workflow, its tests, README, and Evidence Pack were staged. `data/db.json` is absent. Smoke logs are under ignored `target/`. |
+| Commit `8100dd4748f81eaef4fc9831930174d88f4ada73` | Created locally as `Review ShareSafe release readiness`. No push, deployment, or PR. A follow-up commit records this hash in the Evidence Pack. |
 | Model / reasoning effort | Not exposed; no specific model identifier or effort is claimed. |
 
 The Review lifecycle stage is supported by the above inspection and verification. Ship is not complete; the Evidence Pack remains incomplete and CP5 Pull Request remains not started. Review fixes validate the API response model, abort and invalidate stale asynchronous scans after reset or file replacement, allow reset during scanning, and clear the file picker to permit selecting the same file again. No dependencies or backend behavior changed.
