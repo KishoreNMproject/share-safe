@@ -29,7 +29,7 @@ Do not implement a feature before its required workshop checkpoints and owner ap
 - The project owner has approved only the foundational dependencies documented in `docs/architecture.md` for initial bootstrap. Do not add any other dependency without explicit owner approval. After bootstrap, approval is required for every new dependency.
 - Never overwrite, alter, or delete a user's original file. Write sanitized results as separate copies and make the output destination clear.
 - Keep all scanned bytes and findings local; never send them to external services, including AI services.
-- Always add every new or modified project file to Git and make a local commit for each change set. Never push unless explicitly asked.
+- The project remote is `https://github.com/KishoreNMproject/share-safe.git`. After verifying and locally committing each completed change set, push it to this remote unless the active task says not to. Never force-push, and do not push scanned files, secrets, or unrelated content.
 
 ## Agent and Privacy Rules
 
