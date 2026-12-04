@@ -1,0 +1,49 @@
+Project root: E:\GFG1monthChallenge
+Started: 2026-12-04T16:09:00.2158310+05:30
+HEAD: 7d45728
+Initial status:
+## main
+ M docs/evidence-pack/README.md
+ M docs/evidence-pack/lifecycle-ledger.md
+ M docs/evidence-pack/prompt-and-decisions.md
+ M docs/evidence-pack/verification.md
+ M src/test/js/app.test.cjs
+?? docs/evidence-pack/multi-format-demo.md
+?? docs/evidence-pack/verification-runs/
+
+COMMAND: node --test src/test/js/app.test.cjs (new symlink-warning assertion before UI change)
+STARTED: 2026-12-04T16:09:00.3107077+05:30
+ENDED: 2026-12-04T16:09:00.6364290+05:30
+EXIT_CODE: 1
+
+COMMAND: node --test src/test/js/app.test.cjs
+STARTED: 2026-12-04T16:10:18.0483015+05:30
+ENDED: 2026-12-04T16:10:18.2068996+05:30
+EXIT_CODE: 0
+
+COMMAND: node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs
+STARTED: 2026-12-04T16:10:26.9576145+05:30
+ENDED: 2026-12-04T16:10:27.2027306+05:30
+EXIT_CODE: 0
+
+COMMAND: node --check src/main/resources/static/app.js
+STARTED: 2026-12-04T16:10:37.2296831+05:30
+ENDED: 2026-12-04T16:10:37.2954234+05:30
+EXIT_CODE: 0
+
+COMMAND: node --check src/main/resources/static/batch-workflow.js
+STARTED: 2026-12-04T16:10:37.3185597+05:30
+ENDED: 2026-12-04T16:10:37.3684308+05:30
+EXIT_CODE: 0
+
+COMMAND: mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test
+CAPTURE: combined output; local account identifier redacted in saved copy
+STARTED: 2026-12-04T16:10:53.9005834+05:30
+ENDED: 2026-12-04T16:11:18.4148571+05:30
+EXIT_CODE: 0
+
+COMMAND: mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package
+CAPTURE: combined output; local account identifier redacted in saved copy
+STARTED: 2026-12-04T16:11:33.4936243+05:30
+ENDED: 2026-12-04T16:11:58.4469744+05:30
+EXIT_CODE: 0

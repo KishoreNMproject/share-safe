@@ -1,0 +1,60 @@
+TAP version 13
+# Subtest: browser UI scans only after action, renders findings as text, redacts, downloads, and resets
+ok 1 - browser UI scans only after action, renders findings as text, redacts, downloads, and resets
+  ---
+  duration_ms: 33.7546
+  type: 'test'
+  ...
+# Subtest: folder UI displays nested and unsupported files and submits only supported files
+ok 2 - folder UI displays nested and unsupported files and submits only supported files
+  ---
+  duration_ms: 1.8362
+  type: 'test'
+  ...
+# Subtest: folder picker visibly warns that symlinks are not identified or blocked
+not ok 3 - folder picker visibly warns that symlinks are not identified or blocked
+  ---
+  duration_ms: 2.9489
+  type: 'test'
+  location: 'E:\\GFG1monthChallenge\\src\\test\\js\\app.test.cjs:124:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Browser folder selection cannot reliably identify or exclude symlinks\./. Input:
+    
+    '<span class="picker-icon" aria-hidden="true">▣</span><span><strong>Select folder</strong><small>Includes nested files</small></span><input id="folder-input" type="file" multiple webkitdirectory directory aria-describedby="file-help">'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '<span class="picker-icon" aria-hidden="true">▣</span><span><strong>Select folder</strong><small>Includes nested files</small></span><input id="folder-input" type="file" multiple webkitdirectory directory aria-describedby="file-help">'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (E:\GFG1monthChallenge\src\test\js\app.test.cjs:128:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: hostile filenames and contexts remain plain text in rendered file and finding nodes
+ok 4 - hostile filenames and contexts remain plain text in rendered file and finding nodes
+  ---
+  duration_ms: 2.8671
+  type: 'test'
+  ...
+# Subtest: clear during an active folder request aborts it and ignores late results
+ok 5 - clear during an active folder request aborts it and ignores late results
+  ---
+  duration_ms: 1.6263
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 205.5075

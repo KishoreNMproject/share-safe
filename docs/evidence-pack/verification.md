@@ -1,5 +1,45 @@
 # Verification and Artifact Log
 
+## Evidence provenance for the documentation update (2026-12-04)
+
+The results in the implementation-session section below remain historical summaries; their raw stdout/stderr was not retained. A separate fresh run was performed later on 2026-12-04 and its actual captured output is recorded in [Fresh verification run](#fresh-verification-run-2026-12-04). The earlier documentation-only correction did not run tests; this fresh evidence-collection task did.
+
+## Fresh verification run (2026-12-04)
+
+This run used the commands already listed in `AGENTS.md` and `README.md`; `package.json` is absent, so no npm command applies. PowerShell captured stdout and stderr separately under `verification-runs/2026-12-04_1442/`. See [run metadata](verification-runs/2026-12-04_1442/run-metadata.txt) for local timestamps, command lines, exit codes, environment, initial Git state, and process checks. No application source, tests, fixtures, or configuration were changed for this run.
+
+Environment recorded: Windows 11 x64, PowerShell 7, Node v22.17.1, Maven 3.9.11, BellSoft OpenJDK 21.0.4; timezone India Standard Time (UTC+05:30). `HEAD` was `7d45728` on `main`; the working tree already had four modified Evidence Pack files and untracked `multi-format-demo.md` before execution. No port 8080 listener was present before the packaged-JAR smoke check.
+
+| Exact command / check | Fresh result | Captured output |
+| --- | --- | --- |
+| `node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs` | Exit 0; 39 passed, 0 failed, cancelled, or skipped. | [stdout](verification-runs/2026-12-04_1442/node-tests.stdout.txt), [stderr](verification-runs/2026-12-04_1442/node-tests.stderr.txt) |
+| `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` | Exit 0; 31 JUnit tests passed, 0 failures/errors/skips. Mockito/Byte Buddy dynamic-agent warnings were emitted on stderr. | [captured stdout](verification-runs/2026-12-04_1442/maven-test.stdout.txt), [sanitized stderr copy](verification-runs/2026-12-04_1442/maven-test.stderr.sanitized.txt) |
+| `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package` | Exit 0; 31 JUnit tests passed and Maven reported `BUILD SUCCESS`; executable JAR packaged. Mockito/Byte Buddy and JVM agent warnings were emitted on stderr. | [captured stdout](verification-runs/2026-12-04_1442/maven-package.stdout.txt), [sanitized stderr copy](verification-runs/2026-12-04_1442/maven-package.stderr.sanitized.txt) |
+| `java -jar .\target\sharesafe-0.1.0-SNAPSHOT.jar` | Started as PID 7680. It was stopped after the smoke checks; as a long-running process it has no natural completion exit code recorded. | [original application stdout](verification-runs/2026-12-04_1442/packaged-app.stdout.txt), [sanitized stdout copy](verification-runs/2026-12-04_1442/packaged-app.stdout.sanitized.txt), [application stderr](verification-runs/2026-12-04_1442/packaged-app.stderr.txt) |
+| Status request to `http://127.0.0.1:8080/api/status` | Check exit 0; response status was `UP`. This row summarizes the request; exact capture command and formatting are recorded in `run-metadata.txt`. | [captured stdout](verification-runs/2026-12-04_1442/smoke-status.stdout.txt), [stderr](verification-runs/2026-12-04_1442/smoke-status.stderr.txt) |
+| Home-page request to `http://127.0.0.1:8080/` | Check exit 0; HTTP 200, response content length 4,270 bytes. The README documents opening this URL; it does not give a PowerShell command for the root-page check. This row summarizes the request; the actual request and captured fields are in `run-metadata.txt`. | [captured result](verification-runs/2026-12-04_1442/smoke-home.stdout.txt), [stderr](verification-runs/2026-12-04_1442/smoke-home.stderr.txt) |
+| Synthetic scan request to `/api/scans` using the README example | Check exit 0; response format `txt`, one `EMAIL` finding, span 8..25. Synthetic `.test` data only. This row summarizes the request; exact capture command and formatting are in `run-metadata.txt`. | [response stdout](verification-runs/2026-12-04_1442/smoke-scan.stdout.txt), [stderr](verification-runs/2026-12-04_1442/smoke-scan.stderr.txt) |
+| `Stop-Process -Id 7680`; post-stop listening-state check | Stop command exit 0 and process no longer present. `netstat` found no `LISTENING` socket on port 8080 (check exit 0). A broader `:8080` match also captured client `TIME_WAIT` rows, not a server listener. | [port text matches](verification-runs/2026-12-04_1442/listener-after-stop.stdout.txt), [listening-state result](verification-runs/2026-12-04_1442/listener-state-after-stop.stdout.txt) |
+
+No graphical browser walkthrough or symlink-exclusion verification was performed.
+
+Raw Maven test/package stderr captures contain a local Windows account identifier and are intentionally excluded from the shared/committed Evidence Pack. Their `.sanitized.txt` copies replace it with `[REDACTED]` and are the retained evidence for those streams. The other captured outputs, including Maven stdout and packaged-app stdout, are included as captured; sanitized sharing copies are also provided for the latter. Use sanitized copies when sharing logs outside this local evidence pack. The historical Bootstrap Evidence command summaries below redact local Windows profile components as `[REDACTED]`; those older raw outputs were not retained.
+
+## CP4 folder-safety UI follow-up (2026-12-04)
+
+The folder picker now displays a warning that browser folder selection cannot reliably identify or exclude symlinks, asks users to avoid folders containing symlinks, and states ShareSafe does not detect or block them. A focused UI-source test verifies the warning is present in the visible folder control. This does not establish symlink exclusion or replace a graphical browser walkthrough.
+
+| Command / check | Result | Captured evidence |
+| --- | --- | --- |
+| `node --test src/test/js/app.test.cjs` before the UI warning | Expected red test-first result: exit 1; the new warning assertion failed because the warning was absent. | [stdout](verification-runs/2026-12-04_cp4-folder-safety/node-app-test-red.stdout.txt), [stderr](verification-runs/2026-12-04_cp4-folder-safety/node-app-test-red.stderr.txt) |
+| `node --test src/test/js/app.test.cjs` after the UI warning | Exit 0; 5 tests passed, 0 failed. | [stdout](verification-runs/2026-12-04_cp4-folder-safety/node-app-test-green.stdout.txt), [stderr](verification-runs/2026-12-04_cp4-folder-safety/node-app-test-green.stderr.txt) |
+| `node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs` | Exit 0; 40 tests passed, 0 failed/cancelled/skipped. | [stdout](verification-runs/2026-12-04_cp4-folder-safety/node-full.stdout.txt), [stderr](verification-runs/2026-12-04_cp4-folder-safety/node-full.stderr.txt) |
+| `node --check src/main/resources/static/app.js`; `node --check src/main/resources/static/batch-workflow.js` | Both exit 0. | [app stdout](verification-runs/2026-12-04_cp4-folder-safety/node-check-app.stdout.txt), [batch stdout](verification-runs/2026-12-04_cp4-folder-safety/node-check-batch.stdout.txt) |
+| `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` | Exit 0; 31 JUnit tests passed, 0 failures/errors/skips. | [sanitized combined output](verification-runs/2026-12-04_cp4-folder-safety/maven-test.sanitized.log) |
+| `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package` | Exit 0; 31 JUnit tests passed; Maven reported `BUILD SUCCESS`. | [sanitized combined output](verification-runs/2026-12-04_cp4-folder-safety/maven-package.sanitized.log) |
+
+Exact timestamps and exit codes are in [run metadata](verification-runs/2026-12-04_cp4-folder-safety/run-metadata.txt). Maven output streams were combined and saved with the local account identifier redacted. No graphical walkthrough or symlink-exclusion verification was performed.
+
 ## Release Readiness Review (2026-12-03)
 
 | Command / check | Observed result |
@@ -102,14 +142,14 @@ The following is retained from the project conversation and locally inspectable 
 
 | Command / check | Observed result | Evidence / limitation |
 | --- | --- | --- |
-| `mvn -o test` | Failed before project scanning: Java `user.home` was `C:\`; Maven could not create `C:\.m2\repository`. | Corrected by passing `-Dmaven.repo.local=C:\Users\Kishore\.m2\repository`. |
-| `mvn -o -Dmaven.repo.local=C:\Users\Kishore\.m2\repository test` | PowerShell split the unquoted `-D` argument; Maven interpreted `.repo.local=C` as a plugin prefix and failed. | Corrected by quoting the complete `-D` argument. |
-| `mvn -o "-Dmaven.repo.local=C:\Users\Kishore\.m2\repository" test` | Failed because cached `surefire-junit-platform:3.5.4` was missing. | Maven Central access was requested and granted. |
-| `mvn "-Dmaven.repo.local=C:\Users\Kishore\.m2\repository" test` | Passed: 4 tests, 0 failures/errors/skips. | Surefire report at `target/surefire-reports/com.sharesafe.ApplicationShellTest.txt`; generated `target/` is ignored and not committed. |
-| `mvn -o "-Dmaven.repo.local=C:\Users\Kishore\.m2\repository" package` | First package attempt failed because Spring Boot repackage plugin artifacts were missing. | Maven Central access was requested and granted. |
-| `mvn "-Dmaven.repo.local=C:\Users\Kishore\.m2\repository" package` | Passed, including 4 tests; executable JAR was packaged. | `target/sharesafe-0.1.0-SNAPSHOT.jar` was present when inspected; ignored and not committed. |
-| Final `mvn -o "-Dmaven.repo.local=C:\Users\Kishore\.m2\repository" test` | One retry failed in test compilation with a transient Byte Buddy agent JAR error. | Retried as `mvn -o "-Dmaven.repo.local=C:\Users\Kishore\.m2\repository" -e test`; it passed with 4 tests, 0 failures/errors/skips. |
-| Final `mvn -o "-Dmaven.repo.local=C:\Users\Kishore\.m2\repository" package` | Passed with 4 tests and successful Spring Boot repackage. | Final bootstrap verification. Mockito emitted dynamic-agent warnings; they did not fail tests/build. |
+| `mvn -o test` | Failed before project scanning: Java `user.home` was `C:\`; Maven could not create `C:\.m2\repository`. | Corrected by passing `-Dmaven.repo.local=C:\Users\[REDACTED]\.m2\repository`. |
+| `mvn -o -Dmaven.repo.local=C:\Users\[REDACTED]\.m2\repository test` | PowerShell split the unquoted `-D` argument; Maven interpreted `.repo.local=C` as a plugin prefix and failed. | Corrected by quoting the complete `-D` argument. |
+| `mvn -o "-Dmaven.repo.local=C:\Users\[REDACTED]\.m2\repository" test` | Failed because cached `surefire-junit-platform:3.5.4` was missing. | Maven Central access was requested and granted. |
+| `mvn "-Dmaven.repo.local=C:\Users\[REDACTED]\.m2\repository" test` | Passed: 4 tests, 0 failures/errors/skips. | Surefire report at `target/surefire-reports/com.sharesafe.ApplicationShellTest.txt`; generated `target/` is ignored and not committed. |
+| `mvn -o "-Dmaven.repo.local=C:\Users\[REDACTED]\.m2\repository" package` | First package attempt failed because Spring Boot repackage plugin artifacts were missing. | Maven Central access was requested and granted. |
+| `mvn "-Dmaven.repo.local=C:\Users\[REDACTED]\.m2\repository" package` | Passed, including 4 tests; executable JAR was packaged. | `target/sharesafe-0.1.0-SNAPSHOT.jar` was present when inspected; ignored and not committed. |
+| Final `mvn -o "-Dmaven.repo.local=C:\Users\[REDACTED]\.m2\repository" test` | One retry failed in test compilation with a transient Byte Buddy agent JAR error. | Retried as `mvn -o "-Dmaven.repo.local=C:\Users\[REDACTED]\.m2\repository" -e test`; it passed with 4 tests, 0 failures/errors/skips. |
+| Final `mvn -o "-Dmaven.repo.local=C:\Users\[REDACTED]\.m2\repository" package` | Passed with 4 tests and successful Spring Boot repackage. | Final bootstrap verification. Mockito emitted dynamic-agent warnings; they did not fail tests/build. |
 | Run `java -jar target\sharesafe-0.1.0-SNAPSHOT.jar`; request `/` and `/api/status` at `127.0.0.1:8080` | Both returned HTTP 200; status body was `{"application":"ShareSafe","status":"UP"}`. | `Get-NetTCPConnection` returned Access Denied; `netstat -ano -p tcp` showed `127.0.0.1:8080` LISTENING. A PowerShell `$home` variable collision interrupted one first home-page check; retry using `$homeResponse` returned HTTP 200. Ctrl+C stopped the process; the shell reported exit 1 for the interrupt, then process/listener checks showed no remaining listener. This was shell smoke verification, not a feature demo. |
 | Maven dependency resolution | Required Maven Central for the missing Surefire and Spring Boot repackage artifacts. | Access was requested and granted during bootstrap. No GitHub/source repository was accessed. |
 
@@ -143,6 +183,38 @@ The nine tests cover supported typed finding and span, BOM offset handling, empt
 | Tests/build/runtime in that preparation task | Not run. No runtime code or tests were changed. |
 | `git diff -- src pom.xml` | Empty at that checkpoint. | No runtime code or tests changed then. |
 
-## Final Release / Demo
+## Prior Release / Demo note (as of 2026-12-02)
 
 **Not complete.** The CP4 packaged JAR passed a localhost status and scan API smoke check. There is no browser scan/review UI, sanitized-file flow, final release receipt, or retained demo recording.
+
+## Multi-format and Folder Expansion (2026-12-03)
+
+All file data used below is synthetic. Maven ran offline against the existing local cache; no package/dependency was installed and no remote service was contacted.
+
+| Command / check | Observed result |
+| --- | --- |
+| Read `AGENTS.md`, the four applicable ShareSafe skills, existing code/tests/docs/Evidence Pack, and Git history/status | Completed; branch was `main`, working tree was clean before this task. Previous `.txt` contract and browser workflow were treated as baseline. |
+| `node --test src/test/js/batch-workflow.test.cjs` before adding `batch-workflow.js` | Failed at module loading as expected for the new CP3 contract. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" "-Dtest=TxtScanContractTest,ScanConcurrencyTest" test` during initial implementation | First sandboxed attempt could not read a cached Spring JAR. Escalated offline retry exposed a test constructor mismatch; after that correction, initial expanded contract ran red against unimplemented formats/metadata. |
+| `node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs` | Final run passed: 39 tests, 0 failures/errors/skips. Includes batch limits, empty/nested folders, partial failures, malformed identity, Unicode names, duplicate IDs across files, selected-only redaction, collisions, cancellation/reset, and fake-DOM UI flow. This is not graphical browser evidence. |
+| `node --check src/main/resources/static/workflow.js`; `node --check src/main/resources/static/batch-workflow.js`; `node --check src/main/resources/static/app.js` | All passed. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" "-Dtest=TxtScanContractTest#returnsOriginalUnicodeFilenameFromAsciiSafeEncodedHeader+rejectsMalformedEncodedFilenameWithoutEchoingIt" test` | Test-first regression: it failed before controller decoding, then passed after the optional encoded filename header was implemented (2 tests, 0 failures/errors/skips). |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" "-Dtest=TxtScanContractTest,ScanConcurrencyTest,ApplicationShellTest" test` | Focused run passed before the two Unicode-header tests: 29 tests, 0 failures/errors/skips (5 shell, 23 scan contract, 1 concurrency). One earlier run failed a stale shell UI-ID assertion; the assertion was updated and passed. |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` | Final full run passed: 31 total JUnit tests, 0 failures/errors/skips (5 shell, 25 scan contract, 1 concurrency). |
+| `mvn -o "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" clean package` | Final run passed offline from a clean `target`: 31 JUnit tests passed and `target/sharesafe-0.1.0-SNAPSHOT.jar` was repackaged. No dependency change/download. |
+| `java -jar .\target\sharesafe-0.1.0-SNAPSHOT.jar`; GET `/api/status`, `/`; synthetic Unicode-named JSON POST; `netstat -ano -p tcp` | Status `UP`, home HTTP 200, scan response returned original `résumé 😀.json`, normalized format `json`, and one finding. Listener observed on `127.0.0.1:8080`; process was stopped after smoke checks and a later listener check was empty. Earlier smoke checks also returned one finding for JSON and Markdown. |
+| `cua.getState()` graphical browser inventory | No browsers/apps available; native computer-use pipe unavailable. No graphical upload/review/download walkthrough or screenshot is claimed. See `multi-format-demo.md` for the owner-run procedure. |
+| Current symlink review | Browser folder File objects do not expose portable symlink identity. Traversal-shaped relative paths are rejected and no paths go to the server, but link-target exclusion is not independently verified. This remains an explicit limitation; demo fixture has no intentional links. |
+| Model/reasoning effort | Not exposed by the active tool/session; no model identifier or reasoning effort is claimed. |
+
+| Final review check | Observed result |
+| --- | --- |
+| `git diff --check` | Passed with no whitespace errors. Git emitted only Windows LF-to-CRLF advisory warnings for edited tracked files. |
+| `python -c "import xml.etree.ElementTree as ET; ET.parse('docs/architecture.svg'); print('valid')"` | Passed; architecture SVG parses as XML. |
+| `rg -n "https?://|innerHTML|localStorage|sessionStorage|console\." src/main/resources/static` | No matches. `rg` exited 1 for expected no-match result; no external URL, unsafe HTML API, browser storage, or console logging was found in UI source. |
+| `git diff -- pom.xml data/db.json`; `Test-Path data/db.json` | No dependency changes; `data/db.json` does not exist and was not modified. |
+| Fixture inspection | Synthetic `.test` email and placeholder credential values only; `.pdf` fixture explicitly contains text placeholder bytes, not a PDF document. No real personal data or production secrets. |
+| CUA/browser inventory | No browser/apps available; native pipe unavailable. No graphical browser or mobile viewport walkthrough is claimed. |
+| Port check after packaged runtime | No `127.0.0.1:8080` listener remained after the smoke run. |
+
+Lifecycle Review is complete for the implemented scope, with graphical-browser and symlink-enforcement limitations recorded. Lifecycle Ship and CP5 Pull Request are not claimed; the task prohibits those actions.

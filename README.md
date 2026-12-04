@@ -69,7 +69,7 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:8080/api/scans' -Method Post `
 ## Tests and verification
 
 ```powershell
-node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs
+node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs
 node --check src/main/resources/static/app.js
 node --check src/main/resources/static/batch-workflow.js
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test

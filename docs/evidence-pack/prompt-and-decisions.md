@@ -1,6 +1,6 @@
 # Prompt and Decision Log
 
-Prompt descriptions below summarize the user requests visible in the project conversation; they are not verbatim transcripts. Dates are local project dates where exposed.
+Prompt descriptions below summarize requests as recorded in prior project history; they are not verbatim transcripts. The original session transcript is not retained in this repository, so historical wording, sequence, approvals, and dates are not independently verified by this documentation update. Dates are local project dates where recorded; no missing prompt details are inferred here.
 
 ## Prompts
 
@@ -81,3 +81,22 @@ Prompt descriptions below summarize the user requests visible in the project con
 - Add a committed synthetic fixture and manual demo procedure with pre/post SHA-256 checks. The procedure has not been performed graphically; no screenshot/demo completion is claimed.
 - No browser executable, driver, automation package, or CUA surface was available. Automated Node tests and local HTTP/runtime checks are recorded separately from manual browser verification.
 - No owner approval was needed. Review is the active lifecycle stage and is complete after the final evidence update; Ship remains not started, and CP5 Pull Request remains not started.
+
+## Multi-format and Folder Expansion Decisions (2026-12-03)
+
+- Recorded prompt summary: expand the working `.txt` workflow to an explicit text-format allowlist and local nested-folder selection, retain current API semantics additively, preserve per-file original files, test, document, maintain Evidence Pack, and commit locally. The prior record says push, deployment, PR, and external services were prohibited for that task; the original prompt is unavailable here for independent verification.
+- Use the existing `spring-boot-starter-web` Jackson mapper for JSON syntax validation and JDK XML APIs for secure XML parsing. No dependency or optional parser was added.
+- Supported extensions selected: `.txt`, `.md`, `.csv`, `.log`, `.ini`, `.conf`, `.properties`, `.env`, `.java`, `.js`, `.ts`, `.py`, `.html`, `.css`, `.sql`, `.sh`, `.json`, `.xml`. All require strict UTF-8, optional single leading BOM. YAML/YML and binary/complex formats remain unsupported.
+- JSON and XML syntax are validated before detections. XML rejects DOCTYPE and prevents external DTD/schema/entity access. Other supported source formats are scanned as text; no syntax transformation or extraction occurs.
+- Response metadata adds `filename` and lowercase `format` while preserving `scanId` and finding schema. Requests remain one file per raw octet-stream call; relative folder paths stay in browser memory and are never sent to server.
+- Resource policy: 100 selected entries, 5 MiB per file, 25 MiB selected aggregate, 1,000 findings per file and batch, sequential browser requests, one active server scan. Over-file-count/aggregate selections are rejected before submission; unsupported, oversized, failed, cancelled, and finding-cap remainder entries are identified. Batch scans are not silently truncated.
+- Folder output uses a flattened safe relative-path prefix, separate per-file downloads, and collision suffixes; no ZIP implementation or dependency. Redaction state and offsets remain keyed per file and per-file original bytes are never changed.
+- Browser folder inputs expose relative names but not a portable symlink flag. ShareSafe does not itself traverse or resolve paths, rejects traversal-shaped names, and sends no paths to the server; it cannot independently prove that browser/platform enumeration excludes every link target. This is an unresolved release limitation and is explicitly documented. No project-owner scope/privacy decision was silently changed.
+- Test-first API review found that the ASCII-safe legacy filename header could not identify an original Unicode basename. Added optional percent-encoded `X-File-Name-Encoded`, decode/validate it server-side, keep the existing header as compatibility fallback, return the decoded basename, and reject malformed encodings safely. The focused contract test failed before the controller change and passes afterward.
+- Model/reasoning effort was not exposed, and is not claimed.
+
+## CP4 Folder Safety Follow-up (2026-12-04)
+
+- Prompt summary: add a clear warning next to folder selection that browser folder selection cannot reliably identify/exclude symlinks, users should avoid such folders, and ShareSafe does not detect or block symlinks; add a focused UI test; align the root README Node test command with `AGENTS.md`; verify and update relevant Evidence Pack records. The task prohibited unrelated features, dependency changes, remote actions, and commits.
+- The UI warning communicates the existing documented limitation; it does not claim enforcement or verification of browser/platform symlink behavior. No new scope, dependency, or owner decision was introduced.
+- The focused test was first run red and then passed; current full Node and Maven test/package outcomes are recorded in `verification.md` with sanitized command output. A graphical browser walkthrough was not performed.

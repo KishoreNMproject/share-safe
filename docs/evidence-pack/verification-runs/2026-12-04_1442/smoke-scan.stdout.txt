@@ -1,0 +1,18 @@
+{
+  "scanId": "e38ccad5-d059-4408-ab90-5c0996d7b5d9",
+  "filename": "sample.txt",
+  "format": "txt",
+  "findings": [
+    {
+      "id": "ac4a3d58-286d-4593-91c3-6d3449738b33",
+      "type": "EMAIL",
+      "span": {
+        "start": 8,
+        "end": 25
+      },
+      "line": 1,
+      "column": 9,
+      "context": "Contact alex@example.test"
+    }
+  ]
+}

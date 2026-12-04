@@ -25,7 +25,7 @@
         <div class="section-heading"><span class="step" aria-hidden="true">1</span><div><h2 id="select-heading">Choose files or a folder</h2><p>Scan starts only when you choose Scan selected files.</p></div></div>
         <div class="pickers">
             <label class="file-picker" for="file-input"><span class="picker-icon" aria-hidden="true">↑</span><span><strong>Select files</strong><small>Supported text formats</small></span><input id="file-input" type="file" multiple accept=".txt,.md,.csv,.log,.ini,.conf,.properties,.env,.java,.js,.ts,.py,.html,.css,.sql,.sh,.json,.xml" aria-describedby="file-help"></label>
-            <label class="file-picker" for="folder-input"><span class="picker-icon" aria-hidden="true">▣</span><span><strong>Select folder</strong><small>Includes nested files</small></span><input id="folder-input" type="file" multiple webkitdirectory directory aria-describedby="file-help"></label>
+            <label class="file-picker" for="folder-input"><span class="picker-icon" aria-hidden="true">▣</span><span><strong>Select folder</strong><small>Includes nested files</small><small id="folder-symlink-warning">Browser folder selection cannot reliably identify or exclude symlinks. Avoid selecting folders containing symlinks. ShareSafe does not detect or block symlinks.</small></span><input id="folder-input" type="file" multiple webkitdirectory directory aria-describedby="file-help folder-symlink-warning"></label>
         </div>
         <p id="file-help" class="help-text">Supported: .txt, .md, .csv, .log, .ini, .conf, .properties, .env, .java, .js, .ts, .py, .html, .css, .sql, .sh, .json, .xml. Up to 100 files, 5 MiB each, 25 MiB total.</p>
         <p id="selected-files" class="selected-file" aria-live="polite">No files selected</p>

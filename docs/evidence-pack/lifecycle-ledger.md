@@ -30,3 +30,34 @@ The lifecycle stage **Review** is distinct from CP5. Review is complete for the 
 Product definition, diagram, and shell are in commit `f1d9d89`. CP3 tests and evidence are in commit `69218f7`; the CP3 commit-reference update is `a0c2604`. CP4 implementation is in `405ee92`, followed by the CP4 evidence update `b266b54`. Review, README, and evidence updates are in `862b9ac`, with its evidence reference in `dcf6b47`. The browser workflow is in `7d0415d`, and its Evidence Pack reference was recorded in follow-up commit `8b5f48c`. The Evidence Pack remains incomplete until release/demo evidence is available.
 
 Release-readiness fixes, regression tests, the synthetic walkthrough procedure, and review evidence were committed locally in `8100dd4748f81eaef4fc9831930174d88f4ada73`. No remote action was taken.
+
+## Multi-format and Folder Expansion (2026-12-03)
+
+This entry records the expansion separately from the historical `.txt`/Review milestone above. Its prompt and stage chronology are recorded project history; the original session transcript and raw verification outputs are not retained in this repository. The recorded history says CP1 Explain, CP2 Diagram, and CP3 Test artifacts preceded implementation, which then proceeded as CP4 Fix. The implementation is present in commit `7d45728`. Stage statuses below reflect that project record and artifact inspection, not an independent replay of historical commands. No stage is marked complete merely because documentation exists.
+
+The prior-session test counts below remain historical records. Fresh automated tests, packaging, and localhost smoke checks were run on 2026-12-04 and are documented in [verification.md](verification.md#fresh-verification-run-2026-12-04), with captured outputs under `docs/evidence-pack/verification-runs/2026-12-04_1442/`. This verification update does not change the recorded lifecycle status: graphical browser walkthrough and symlink exclusion remain unverified, Ship is not started, and CP5 remains not started.
+
+The current uncommitted 2026-12-04 CP4 folder-safety follow-up adds an explicit UI warning and a focused test; its red/green test-first run and full checks are recorded in [verification.md](verification.md#cp4-folder-safety-ui-follow-up-2026-12-04). This does not establish symlink detection/exclusion, complete graphical review, or advance lifecycle Ship/CP5.
+
+| Lifecycle stage | Evidence for this expansion | Status |
+| --- | --- | --- |
+| Understand | Existing source, contracts, limitations, and prior Evidence Pack inspected; scope covers explicit formats, folder selection, independent findings/redaction, and local-only processing. | Complete for this task scope. |
+| Plan | `multi-format-folder-explain.md`, updated `architecture.md` and `architecture.svg`; format, response, limits, path handling, and symlink limitation recorded. | Complete. |
+| Set up | Existing Java/Maven/Jackson/JDK XML and Node built-in test runner retained; no dependencies added; synthetic fixtures created. | Complete. |
+| Build | Registry, JSON/XML validation, Unicode filename identity, metadata, sequential batch controller, UI, limits, per-file redaction/download, cancellation/reset implemented. | Implemented; browser-managed symlink exclusion remains a known gap. |
+| Test | New API, concurrency, batch, and UI contract/regression coverage; the prior session records 39 Node tests and 31 JUnit tests passing. | Recorded automated verification; graphical browser and symlink behavior unverified. |
+| Debug | Initial failing contract runs exposed test fixture span mistakes, stale shell assertions, UI test timing assumptions, and lossy Unicode API filename identity; corrected and rerun. | Complete for reproduced issues. |
+| Review | The prior session records review of source/docs/security path boundary, diagram XML validation, synthetic loopback runtime/API, package, and diff/whitespace checks. Symlink limitation is documented; no graphical browser was available. | Recorded complete for this review scope, with symlink enforcement and graphical verification outstanding. |
+| Ship | No public release, deployment, PR, or live demo is performed in this task. | Not started. |
+
+### Checkpoints (not lifecycle stages)
+
+| Checkpoint | Status | Evidence |
+| --- | --- | --- |
+| CP1 Explain | Complete | `multi-format-folder-explain.md` |
+| CP2 Diagram | Complete | `architecture.svg` updated to match `architecture.md` |
+| CP3 Test | Complete | Java format/API/concurrency tests and Node batch/UI tests added before feature implementation; baseline failures recorded in verification. |
+| CP4 Fix | Complete after full verification and commit | Backend allowlist/validation, Unicode filename metadata, and browser batch workflow. |
+| CP5 Pull Request | Not started | No PR opened. |
+
+Lifecycle Review and Ship are not being claimed complete for this expansion. CP5 remains separate and not started.

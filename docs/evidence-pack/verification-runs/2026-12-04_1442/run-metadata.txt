@@ -1,0 +1,88 @@
+Project root: E:\GFG1monthChallenge
+Task start (local): 2026-12-04T14:43:23.9004141+05:30
+Time zone: India Standard Time
+HEAD: 7d45728
+Working tree before execution:
+## main
+ M docs/evidence-pack/README.md
+ M docs/evidence-pack/lifecycle-ledger.md
+ M docs/evidence-pack/prompt-and-decisions.md
+ M docs/evidence-pack/verification.md
+?? docs/evidence-pack/multi-format-demo.md
+package.json: False
+Node executable: C:\Program Files\nodejs\node.exe
+Node version: v22.17.1
+Maven executable: C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.11\bin\mvn.cmd
+Maven version:
+Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)
+Maven home: C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.11
+Java version: 21.0.4, vendor: BellSoft, runtime: C:\Program Files\BellSoft\LibericaJDK-21-Full
+Default locale: en_IN, platform encoding: UTF-8
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+
+Java executable: C:\Program Files\BellSoft\LibericaJDK-21-Full\\bin\java.exe
+Java version:
+openjdk version "21.0.4" 2024-07-16 LTS
+OpenJDK Runtime Environment (build 21.0.4+9-LTS)
+OpenJDK 64-Bit Server VM (build 21.0.4+9-LTS, mixed mode, sharing)
+
+Initial port 8080 listener check:
+
+
+COMMAND: node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs
+STARTED: 2026-12-04T14:43:38.5866083+05:30
+ENDED: 2026-12-04T14:43:38.8944153+05:30
+EXIT_CODE: 0
+
+COMMAND: mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test
+STARTED: 2026-12-04T14:43:48.5829092+05:30
+ENDED: 2026-12-04T14:44:16.1769120+05:30
+EXIT_CODE: 0
+
+COMMAND: mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package
+STARTED: 2026-12-04T14:44:26.3784895+05:30
+ENDED: 2026-12-04T14:44:53.9560362+05:30
+EXIT_CODE: 0
+
+PACKAGED_JAR_COMMAND: java -jar .\target\sharesafe-0.1.0-SNAPSHOT.jar
+STARTED: 2026-12-04T14:45:51.3704734+05:30
+PROCESS_ID: 7680
+JAVA_EXECUTABLE: C:\Program Files\BellSoft\LibericaJDK-21-Full\\bin\java.exe
+READY_POLL_RESULT: ready=True at 2026-12-04T14:46:05.4578033+05:30
+
+CHECK: smoke-status
+COMMAND: $result = Invoke-RestMethod 'http://127.0.0.1:8080/api/status'; $result | Format-List * | Out-String
+STARTED: 2026-12-04T14:46:32.6556653+05:30
+ENDED: 2026-12-04T14:46:32.8345140+05:30
+EXIT_CODE: 0
+
+CHECK: smoke-home
+REQUEST_COMMAND: Invoke-WebRequest -Uri 'http://127.0.0.1:8080/'
+CAPTURED_FIELDS: StatusCode and RawContentLength
+STARTED: 2026-12-04T14:46:45.7391807+05:30
+ENDED: 2026-12-04T14:46:45.8545469+05:30
+EXIT_CODE: 0
+
+CHECK: smoke-scan
+COMMAND: $body = [System.Text.Encoding]::UTF8.GetBytes('Contact alex@example.test'); $result = Invoke-RestMethod -Uri 'http://127.0.0.1:8080/api/scans' -Method Post -ContentType 'application/octet-stream' -Headers @{ Origin = 'http://127.0.0.1:8080'; 'X-File-Name' = 'sample.txt' } -Body $body; $result | ConvertTo-Json -Depth 8
+STARTED: 2026-12-04T14:46:59.5717465+05:30
+ENDED: 2026-12-04T14:46:59.7339892+05:30
+EXIT_CODE: 0
+
+STOP_PROCESS_COMMAND: Stop-Process -Id 7680
+STOP_STARTED: 2026-12-04T14:47:30.9677675+05:30
+STOP_COMMAND_EXIT_CODE: 0
+PROCESS_STOPPED: True
+STOP_CHECK_TIME: 2026-12-04T14:47:31.3131036+05:30
+POST_STOP_PORT_TEXT_MATCH_COMMAND: netstat -ano -p tcp | Select-String ':8080'
+POST_STOP_PORT_TEXT_MATCH_EXIT_CODE: 1 (matched client TIME_WAIT rows; no LISTENING state)
+
+LISTENING_STATE_CHECK_COMMAND: netstat -ano -p tcp | Select-String ':8080' | Select-String 'LISTENING'
+STARTED: 2026-12-04T14:47:46.4026951+05:30
+ENDED: 2026-12-04T14:47:46.4365467+05:30
+EXIT_CODE: 0
+
+CAPTURE_NOTE: Maven/Node stdout and stderr were redirected to separate files. PowerShell HTTP responses were captured to separate result and error files; smoke exit codes are 0 for successful request/capture and 1 for a caught error.
+MAVEN_DOWNLOAD_LOG_SCAN: no lines matching 'Downloading from' or 'Downloaded from' in captured Maven test/package stdout.
+
+

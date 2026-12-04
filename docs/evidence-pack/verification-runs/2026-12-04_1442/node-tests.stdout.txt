@@ -1,0 +1,244 @@
+TAP version 13
+# Subtest: browser UI scans only after action, renders findings as text, redacts, downloads, and resets
+ok 1 - browser UI scans only after action, renders findings as text, redacts, downloads, and resets
+  ---
+  duration_ms: 18.7419
+  type: 'test'
+  ...
+# Subtest: folder UI displays nested and unsupported files and submits only supported files
+ok 2 - folder UI displays nested and unsupported files and submits only supported files
+  ---
+  duration_ms: 2.0416
+  type: 'test'
+  ...
+# Subtest: hostile filenames and contexts remain plain text in rendered file and finding nodes
+ok 3 - hostile filenames and contexts remain plain text in rendered file and finding nodes
+  ---
+  duration_ms: 2.9601
+  type: 'test'
+  ...
+# Subtest: clear during an active folder request aborts it and ignores late results
+ok 4 - clear during an active folder request aborts it and ignores late results
+  ---
+  duration_ms: 2.0251
+  type: 'test'
+  ...
+# Subtest: scans nested supported files sequentially and preserves each relative path and response identity
+ok 5 - scans nested supported files sequentially and preserves each relative path and response identity
+  ---
+  duration_ms: 11.1366
+  type: 'test'
+  ...
+# Subtest: empty folder selection remains an explicit no-op
+ok 6 - empty folder selection remains an explicit no-op
+  ---
+  duration_ms: 0.302
+  type: 'test'
+  ...
+# Subtest: sends an encoded Unicode basename and verifies the API returns the original name
+ok 7 - sends an encoded Unicode basename and verifies the API returns the original name
+  ---
+  duration_ms: 0.6109
+  type: 'test'
+  ...
+# Subtest: reports unsupported extensions and traversal paths without submitting them
+ok 8 - reports unsupported extensions and traversal paths without submitting them
+  ---
+  duration_ms: 0.3372
+  type: 'test'
+  ...
+# Subtest: keeps duplicate finding IDs isolated by file and redacts only the selected file
+ok 9 - keeps duplicate finding IDs isolated by file and redacts only the selected file
+  ---
+  duration_ms: 4.076
+  type: 'test'
+  ...
+# Subtest: creates unique output names for repeated relative paths
+ok 10 - creates unique output names for repeated relative paths
+  ---
+  duration_ms: 1.0567
+  type: 'test'
+  ...
+# Subtest: rejects more than the selected-file count or aggregate-byte limit before requests
+ok 11 - rejects more than the selected-file count or aggregate-byte limit before requests
+  ---
+  duration_ms: 1.8435
+  type: 'test'
+  ...
+# Subtest: skips oversized files but scans other files and marks folder incomplete
+ok 12 - skips oversized files but scans other files and marks folder incomplete
+  ---
+  duration_ms: 0.4541
+  type: 'test'
+  ...
+# Subtest: reports an empty supported file before any request is made
+ok 13 - reports an empty supported file before any request is made
+  ---
+  duration_ms: 0.4202
+  type: 'test'
+  ...
+# Subtest: stops explicitly when the aggregate finding limit would be exceeded
+ok 14 - stops explicitly when the aggregate finding limit would be exceeded
+  ---
+  duration_ms: 1.5485
+  type: 'test'
+  ...
+# Subtest: continues after one per-file API failure and reports partial results
+ok 15 - continues after one per-file API failure and reports partial results
+  ---
+  duration_ms: 0.5949
+  type: 'test'
+  ...
+# Subtest: cancel aborts the active request, preserves completed results, and marks remaining work skipped
+ok 16 - cancel aborts the active request, preserves completed results, and marks remaining work skipped
+  ---
+  duration_ms: 11.1943
+  type: 'test'
+  ...
+# Subtest: reset during scanning clears every file and ignores late responses
+ok 17 - reset during scanning clears every file and ignores late responses
+  ---
+  duration_ms: 1.026
+  type: 'test'
+  ...
+# Subtest: repeated selection replaces old files, and no-findings files remain explicit
+ok 18 - repeated selection replaces old files, and no-findings files remain explicit
+  ---
+  duration_ms: 0.8685
+  type: 'test'
+  ...
+# Subtest: reports invalid response identity as a per-file failure
+ok 19 - reports invalid response identity as a per-file failure
+  ---
+  duration_ms: 0.4886
+  type: 'test'
+  ...
+# Subtest: accepts only non-empty .txt files up to the 5 MiB boundary
+ok 20 - accepts only non-empty .txt files up to the 5 MiB boundary
+  ---
+  duration_ms: 3.9134
+  type: 'test'
+  ...
+# Subtest: posts raw file bytes with the existing scan request contract and accepts findings
+ok 21 - posts raw file bytes with the existing scan request contract and accepts findings
+  ---
+  duration_ms: 2.2092
+  type: 'test'
+  ...
+# Subtest: uses a safe ASCII request filename for browsers that cannot send Unicode header values
+ok 22 - uses a safe ASCII request filename for browsers that cannot send Unicode header values
+  ---
+  duration_ms: 0.7111
+  type: 'test'
+  ...
+# Subtest: reports safe API and network failures without claiming a successful scan
+ok 23 - reports safe API and network failures without claiming a successful scan
+  ---
+  duration_ms: 0.8058
+  type: 'test'
+  ...
+# Subtest: rejects unreadable API JSON, malformed UTF-8, and NUL data with safe errors
+ok 24 - rejects unreadable API JSON, malformed UTF-8, and NUL data with safe errors
+  ---
+  duration_ms: 2.318
+  type: 'test'
+  ...
+# Subtest: handles a successful scan with no findings
+ok 25 - handles a successful scan with no findings
+  ---
+  duration_ms: 1.1225
+  type: 'test'
+  ...
+# Subtest: rejects malformed finding data and duplicate finding identifiers
+ok 26 - rejects malformed finding data and duplicate finding identifiers
+  ---
+  duration_ms: 0.8993
+  type: 'test'
+  ...
+# Subtest: exposes a loading state while the scan request is pending
+ok 27 - exposes a loading state while the scan request is pending
+  ---
+  duration_ms: 0.2511
+  type: 'test'
+  ...
+# Subtest: ignores a scan response that arrives after reset
+ok 28 - ignores a scan response that arrives after reset
+  ---
+  duration_ms: 0.4769
+  type: 'test'
+  ...
+# Subtest: ignores an old scan response after the selected file is replaced
+ok 29 - ignores an old scan response after the selected file is replaced
+  ---
+  duration_ms: 0.4506
+  type: 'test'
+  ...
+# Subtest: does not send a second scan request while one is in progress
+ok 30 - does not send a second scan request while one is in progress
+  ---
+  duration_ms: 0.3019
+  type: 'test'
+  ...
+# Subtest: supports individual selection, deselection, select all, and deselect all
+ok 31 - supports individual selection, deselection, select all, and deselect all
+  ---
+  duration_ms: 2.018
+  type: 'test'
+  ...
+# Subtest: redacts selected UTF-16 spans after emoji and preserves LF and CRLF line endings
+ok 32 - redacts selected UTF-16 spans after emoji and preserves LF and CRLF line endings
+  ---
+  duration_ms: 0.3973
+  type: 'test'
+  ...
+# Subtest: preserves line break sequences inside selected multiline findings
+ok 33 - preserves line break sequences inside selected multiline findings
+  ---
+  duration_ms: 0.2393
+  type: 'test'
+  ...
+# Subtest: merges overlapping and duplicate selected spans deterministically
+ok 34 - merges overlapping and duplicate selected spans deterministically
+  ---
+  duration_ms: 0.2404
+  type: 'test'
+  ...
+# Subtest: redacts adjacent selected spans independently and leaves unselected spans untouched
+ok 35 - redacts adjacent selected spans independently and leaves unselected spans untouched
+  ---
+  duration_ms: 0.4297
+  type: 'test'
+  ...
+# Subtest: requires at least one explicit selection before redaction
+ok 36 - requires at least one explicit selection before redaction
+  ---
+  duration_ms: 0.4985
+  type: 'test'
+  ...
+# Subtest: creates a separate sanitized filename and content
+ok 37 - creates a separate sanitized filename and content
+  ---
+  duration_ms: 0.3669
+  type: 'test'
+  ...
+# Subtest: preserves a leading UTF-8 BOM in the sanitized copy
+ok 38 - preserves a leading UTF-8 BOM in the sanitized copy
+  ---
+  duration_ms: 0.2293
+  type: 'test'
+  ...
+# Subtest: reset clears selected file, findings, selected IDs, errors, and generated output
+ok 39 - reset clears selected file, findings, selected IDs, errors, and generated output
+  ---
+  duration_ms: 0.2713
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 191.7329

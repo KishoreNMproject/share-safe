@@ -1,0 +1,23 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.7)
+
+2026-12-04T14:45:53.703+05:30  INFO 7680 --- [ShareSafe] [           main] com.sharesafe.ShareSafeApplication       : Starting ShareSafeApplication v0.1.0-SNAPSHOT using Java 21.0.4 with PID 7680 (E:\GFG1monthChallenge\target\sharesafe-0.1.0-SNAPSHOT.jar started by Kishore in E:\GFG1monthChallenge)
+2026-12-04T14:45:53.706+05:30  INFO 7680 --- [ShareSafe] [           main] com.sharesafe.ShareSafeApplication       : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T14:46:04.034+05:30  INFO 7680 --- [ShareSafe] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-12-04T14:46:04.080+05:30  INFO 7680 --- [ShareSafe] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-04T14:46:04.080+05:30  INFO 7680 --- [ShareSafe] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.48]
+2026-12-04T14:46:04.146+05:30  INFO 7680 --- [ShareSafe] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-04T14:46:04.147+05:30  INFO 7680 --- [ShareSafe] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 10261 ms
+2026-12-04T14:46:04.398+05:30  INFO 7680 --- [ShareSafe] [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-12-04T14:46:04.867+05:30  INFO 7680 --- [ShareSafe] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-12-04T14:46:04.882+05:30  INFO 7680 --- [ShareSafe] [           main] com.sharesafe.ShareSafeApplication       : Started ShareSafeApplication in 12.289 seconds (process running for 13.433)
+2026-12-04T14:46:05.231+05:30  INFO 7680 --- [ShareSafe] [0.1-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-04T14:46:05.233+05:30  INFO 7680 --- [ShareSafe] [0.1-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-04T14:46:05.234+05:30  INFO 7680 --- [ShareSafe] [0.1-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms

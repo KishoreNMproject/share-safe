@@ -121,6 +121,16 @@ test('folder UI displays nested and unsupported files and submits only supported
     assert.match(app.elements.get('summary').textContent, /1 unsupported/);
 });
 
+test('folder picker visibly warns that symlinks are not identified or blocked', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../../main/resources/static/index.html'), 'utf8');
+    const folderControl = html.match(/<label class="file-picker" for="folder-input">([\s\S]*?)<\/label>/);
+    assert.ok(folderControl, 'folder picker control is present');
+    assert.match(folderControl[1], /Browser folder selection cannot reliably identify or exclude symlinks\./);
+    assert.match(folderControl[1], /Avoid selecting folders containing symlinks\./);
+    assert.match(folderControl[1], /ShareSafe does not detect or block symlinks\./);
+    assert.doesNotMatch(folderControl[1], /\shidden(?:\s|>|=)/i, 'warning is not hidden');
+});
+
 test('hostile filenames and contexts remain plain text in rendered file and finding nodes', async () => {
     const file = makeFile('<img src=x onerror=alert(1)>.txt', 'Contact alex@example.test');
     const app = setupApp(file); const input = app.elements.get('file-input'); input.files = [file]; await input.trigger('change');
