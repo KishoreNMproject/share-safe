@@ -19,7 +19,7 @@
 
 - Implementation commit `7d45728` adds an explicit 18-extension registry, JSON/XML validation, response filename/format identity, sequential nested-folder batching, browser-side 100-file/25-MiB/1,000-finding limits, per-file review/redaction, separate downloads, and cancellation/reset. No app dependencies were added.
 - The browser receives relative paths from the native folder picker. It rejects traversal-shaped paths and never sends paths to the server, but File objects lack portable symlink metadata. Symlink exclusion is not independently guaranteed and folder-picker behavior remains unverified; see `multi-format-demo.md`.
-- The current uncommitted CP4 folder-safety follow-up displays this limitation beside folder selection and adds a focused UI test. The warning does not detect or block symlinks; graphical browser verification remains outstanding.
+- The CP4 folder-safety follow-up, committed as `b68a60e`, displays this limitation beside folder selection and adds a focused UI test. The warning does not detect or block symlinks; graphical browser verification remains outstanding.
 - New synthetic format fixtures are under `src/test/resources/fixtures/formats/`; a nested mixed-format tree is under `src/test/resources/fixtures/folder/`.
 - Branch: `main`; the expansion commit's parent was `416e9e6`. The implementation is committed locally; no push, deployment, or pull request is recorded for this expansion.
 - Latest pre-expansion review commit: `8100dd4` (release-readiness fixes, tests, synthetic demo procedure, and Evidence Pack updates). Earlier browser workflow commits: `7d0415d` (implementation), `8b5f48c` (evidence), and `2f0ecce` (final evidence references). Earlier scan/review commits are recorded below and in the lifecycle ledger.

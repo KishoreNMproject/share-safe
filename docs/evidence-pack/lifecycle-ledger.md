@@ -37,7 +37,7 @@ This entry records the expansion separately from the historical `.txt`/Review mi
 
 The prior-session test counts below remain historical records. Fresh automated tests, packaging, and localhost smoke checks were run on 2026-12-04 and are documented in [verification.md](verification.md#fresh-verification-run-2026-12-04), with captured outputs under `docs/evidence-pack/verification-runs/2026-12-04_1442/`. This verification update does not change the recorded lifecycle status: graphical browser walkthrough and symlink exclusion remain unverified, Ship is not started, and CP5 remains not started.
 
-The current uncommitted 2026-12-04 CP4 folder-safety follow-up adds an explicit UI warning and a focused test; its red/green test-first run and full checks are recorded in [verification.md](verification.md#cp4-folder-safety-ui-follow-up-2026-12-04). This does not establish symlink detection/exclusion, complete graphical review, or advance lifecycle Ship/CP5.
+The 2026-12-04 CP4 folder-safety follow-up, committed as `b68a60e`, adds an explicit UI warning and a focused test; its red/green test-first run and full checks are recorded in [verification.md](verification.md#cp4-folder-safety-ui-follow-up-2026-12-04). This does not establish symlink detection/exclusion, complete graphical review, or advance lifecycle Ship/CP5.
 
 | Lifecycle stage | Evidence for this expansion | Status |
 | --- | --- | --- |
