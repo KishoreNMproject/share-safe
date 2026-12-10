@@ -51,7 +51,7 @@ Unsupported extensions and individually oversized files are reported as unsuppor
 6. Findings start unselected and are rendered with DOM text nodes. The user reviews results by file, then selects findings. Each file's independent workflow replaces only selected spans with `[REDACTED]`; overlaps merge deterministically and line breaks within selected spans are retained.
 7. Each sanitized file is downloaded separately. For a folder item, the relative directory path is encoded into a safe flat filename prefix (for example, `team__config.sanitized.json`) because browsers ignore path segments in download names. The original file is never modified or overwritten. No ZIP is built and the server never receives sanitized output.
 
-Folder selection relies on the browser's native directory picker to return selected File entries. ShareSafe does not resolve, traverse, or follow filesystem links itself; the browser API does not expose portable symbolic-link metadata, so the application cannot independently inspect the OS link type. The server has no filesystem path access.
+Folder scanning is operationally limited to directories the user knows contain no symbolic links. Folder selection relies on the browser's native directory picker to return selected File entries. ShareSafe does not resolve or traverse paths on the server; the browser API does not expose portable symbolic-link metadata, so the application cannot detect or enforce symlink exclusion. The server has no filesystem path access.
 
 ## Verification
 

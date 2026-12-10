@@ -1,6 +1,6 @@
 # ShareSafe Codex Evidence Pack
 
-**Status: incomplete.** The multi-format and folder implementation is committed locally as `7d45728` (`Expand scanning to text formats and folders`). The prior session recorded 39 Node tests, 31 JUnit tests, Maven package verification, and synthetic localhost smoke checks as passed; those remain historical summaries. A fresh run on 2026-12-04 is recorded in the [verification log](verification.md#fresh-verification-run-2026-12-04). Raw output from the earlier session was not retained. Safe raw output and sanitized sharing copies from the fresh run are in `verification-runs/2026-12-04_1442/`; original Maven stderr captures containing a local account identifier remain excluded from the shared Evidence Pack. A graphical browser walkthrough, verified symlink exclusion, release, deployment, submission, and retained live-demo evidence have not been completed.
+**Status: incomplete.** The multi-format and folder implementation is committed locally as `7d45728` (`Expand scanning to text formats and folders`). The prior session recorded 39 Node tests, 31 JUnit tests, Maven package verification, and synthetic localhost smoke checks as passed; those remain historical summaries. A fresh run on 2026-12-04 is recorded in the [verification log](verification.md#fresh-verification-run-2026-12-04). Raw output from the earlier session was not retained. Sanitized verification outputs are committed; two raw Maven stderr captures remain local-only, untracked, and explicitly ignored. Codex has not performed a graphical browser walkthrough; the owner's product-validation report is kept separately in `docs/product-validation/`. Symlink exclusion is not enforced or verified. Lifecycle Ship and retained live-demo evidence remain incomplete.
 
 ## Contents
 
@@ -19,7 +19,7 @@
 
 - Implementation commit `7d45728` adds an explicit 18-extension registry, JSON/XML validation, response filename/format identity, sequential nested-folder batching, browser-side 100-file/25-MiB/1,000-finding limits, per-file review/redaction, separate downloads, and cancellation/reset. No app dependencies were added.
 - The browser receives relative paths from the native folder picker. It rejects traversal-shaped paths and never sends paths to the server, but File objects lack portable symlink metadata. Symlink exclusion is not independently guaranteed and folder-picker behavior remains unverified; see `multi-format-demo.md`.
-- The CP4 folder-safety follow-up, committed as `b68a60e`, displays this limitation beside folder selection and adds a focused UI test. The warning does not detect or block symlinks; graphical browser verification remains outstanding.
+- The CP4 folder-safety follow-up, committed as `b68a60e`, displays this limitation beside folder selection and adds a focused UI test. The warning does not detect or block symlinks; Codex has not verified folder-picker link behavior graphically.
 - New synthetic format fixtures are under `src/test/resources/fixtures/formats/`; a nested mixed-format tree is under `src/test/resources/fixtures/folder/`.
 - Branch: `main`; the expansion commit's parent was `416e9e6`. The implementation is committed locally; no push, deployment, or pull request is recorded for this expansion.
 - Latest pre-expansion review commit: `8100dd4` (release-readiness fixes, tests, synthetic demo procedure, and Evidence Pack updates). Earlier browser workflow commits: `7d0415d` (implementation), `8b5f48c` (evidence), and `2f0ecce` (final evidence references). Earlier scan/review commits are recorded below and in the lifecycle ledger.
@@ -27,10 +27,10 @@
 - Lifecycle stages: **Understand, Plan, Set up, Build, Test, Debug, Review, Ship**, in that order. The owner supplied these from the workshop recap for `Day One on a Legacy Codebase.pdf`; the PDF itself was not found in the repository. These are distinct from checkpoints CP1 Explain, CP2 Diagram, CP3 Test, CP4 Fix, CP5 Pull Request.
 - CP3 Test: completed and locally committed; its nine new contract tests were initially red because the endpoint did not exist.
 - CP4 Fix: endpoint and documented detection rules implemented; focused/full tests (16/16 and 20/20), offline package build, and localhost smoke check passed.
-- The fresh 2026-12-04 automated and localhost verification is recorded in [verification.md](verification.md#fresh-verification-run-2026-12-04). Graphical browser verification and independent symlink exclusion remain outstanding.
+- The fresh 2026-12-04 automated and localhost verification is recorded in [verification.md](verification.md#fresh-verification-run-2026-12-04). Codex graphical-browser verification and independent symlink exclusion remain outstanding.
 - Final runnable release/live demo evidence: **not available yet**. The feature is intended for a local runnable app; final release/demo evidence remains outstanding.
-- Implementation and its verification are recorded; release activities remain incomplete. Graphical browser verification and owner-run manual demo remain outstanding. Lifecycle stage Ship is not complete.
+- Implementation and its verification are recorded; release activities remain incomplete. Product-owner validation is maintained separately from this Codex Evidence Pack. Lifecycle stage Ship is not complete.
 
-Graphical browser verification was not performed in this environment. The available browser/app inventory was empty, and Node browser automation packages were not installed; see the manual demo procedure.
+Codex did not perform a graphical browser walkthrough in this environment. The available browser/app inventory was empty, and Node browser automation packages were not installed. The owner-reported product walkthrough is documented separately and is not used as Codex verification; see the manual demo procedure for repeatable checks.
 
 Update this pack at each checkpoint. Keep planned work, observed work, and completed evidence distinct.

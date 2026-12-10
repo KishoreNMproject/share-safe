@@ -31,8 +31,8 @@ Folder count and aggregate byte limits are client-enforced because the server re
 
 YAML/YML, PDF, DOCX, XLSX, images, archives, and all unlisted formats are unsupported. Non-UTF-8 text is rejected. There is no server-side file persistence, scan history, external API, cloud processing, telemetry, account system, or in-place modification.
 
-The browser's `File` objects do not expose a portable symlink indicator. ShareSafe rejects traversal paths and does not traverse paths on the server, but cannot independently prove that every browser/platform folder enumerator excluded symlink targets. Folder selection with symlinks is a known limitation pending browser/platform verification and a safe enforcement strategy. Do not represent that guarantee as established.
+Folder scanning is operationally limited to directories the user knows contain no symbolic links. The browser's `File` objects do not expose a portable symlink indicator. ShareSafe rejects traversal paths and does not resolve or traverse selected-folder paths on the server, but cannot detect or enforce symlink exclusion. Avoid selecting folders that contain symlinks; ShareSafe does not claim that it can detect or block them.
 
 ## Non-goals
 
-No guaranteed secret discovery, automatic redaction, original-file overwrite, ZIP export, cloud/AI analysis, or support for binary/document extraction is provided. Graphical browser verification and workshop CP5 Pull Request remain incomplete.
+No guaranteed secret discovery, automatic redaction, original-file overwrite, ZIP export, cloud/AI analysis, or support for binary/document extraction is provided. The owner-reported manual walkthrough is documented separately from Codex Evidence Pack records. CP5 Pull Request and lifecycle Ship are tracked separately; neither should be inferred from the other.

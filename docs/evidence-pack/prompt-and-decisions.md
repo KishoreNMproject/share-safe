@@ -100,3 +100,11 @@ Prompt descriptions below summarize requests as recorded in prior project histor
 - Prompt summary: add a clear warning next to folder selection that browser folder selection cannot reliably identify/exclude symlinks, users should avoid such folders, and ShareSafe does not detect or block symlinks; add a focused UI test; align the root README Node test command with `AGENTS.md`; verify and update relevant Evidence Pack records. The task prohibited unrelated features, dependency changes, remote actions, and commits.
 - The UI warning communicates the existing documented limitation; it does not claim enforcement or verification of browser/platform symlink behavior. No new scope, dependency, or owner decision was introduced.
 - The focused test was first run red and then passed; current full Node and Maven test/package outcomes are recorded in `verification.md` with sanitized command output. A graphical browser walkthrough was not performed.
+
+## CP5 Release-Readiness Preparation (2026-12-10)
+
+- Prompt summary: prepare CP5 on `cp5/release-readiness-records` from `b0e0b15`; reconcile owner-reported manual product validation separately from Codex evidence; perform a synthetic before/after SHA-256 check; constrain folder use to directories known to contain no symlinks; run tests/package/docs/Git checks; then commit, push, and open a PR without merging or claiming Ship. Purpose: complete the Pull Request checkpoint and leave release limitations explicit.
+- Owner-provided product-validation results are recorded only in `docs/product-validation/owner-walkthrough-2026-12-04.md`; they are not represented as Codex-observed tests.
+- Keep the two raw untracked Maven stderr captures excluded. Historical log exposure is acknowledged and this work does not rewrite history.
+- Canonical lifecycle vocabulary remains the owner-confirmed eight stages ending in Ship. “Automate” does not appear in the repository's confirmed list, and the workshop PDF is unavailable here; no missing requirements are guessed.
+- Model identifier and reasoning effort were not exposed in the active session; no specific values are asserted.
