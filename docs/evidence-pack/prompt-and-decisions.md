@@ -148,3 +148,9 @@ Prompt descriptions below summarize requests as recorded in prior project histor
 - Decision: clarify the distribution routes in `docs/release/THIRD-PARTY-NOTICES.txt`. Retain Logback's upstream dual-license notice and LGPL 2.1 text, and Jakarta's upstream conditional GPL/ClassPath alternative notice and texts. Do not describe ShareSafe MIT as applying to third-party components or claim legal certification.
 - Sources checked: exact Logback v_1.5.20 upstream `LICENSE.txt`; Jakarta Annotations 2.1.1 `LICENSE.md` and `NOTICE.md`; Eclipse EPL 1.0 and EPL 2.0 texts. The version-specific upstream notice identifies Jakarta's EPL 2.0 route and conditional GPL-2.0-with-Classpath-exception option. Qualified legal review remains outstanding.
 - Model identifier and reasoning effort were not exposed in this session.
+
+## Owner Approval to Tag v1.0.0 (2026-12-10)
+
+- Prompt purpose: after confirming a clean `main` at `845db1eebbd26541526ffd945c101264833c9d81`, Maven version 1.0.0, release materials, and no existing local/remote tag, request explicit owner authorization to create and push the annotated release tag.
+- Owner approved the exact tag/commit. The tag-triggered CI candidate workflow was then monitored and its artifact downloaded for integrity and contents verification. No GitHub Release was published; publication remains a separate owner approval gate. The selected-license disclosure, historical privacy exposure, and symlink limitation remain documented.
+- Model identifier and reasoning effort were not exposed in this session.

@@ -11,7 +11,7 @@ The owner-confirmed lifecycle names and order are from the GFG x OpenAI workshop
 | 5 | Test | CP3's 9 tests, CP4 API tests, and scan regressions cover the API. Node tests exercise the workflow and app.js event flow. Current review results: 25 Node tests, 22 JUnit tests; clean offline package passed after granting local cache access. | Complete for current implementation; exact commands and a failed sandbox attempt are in `verification.md`. |
 | 6 | Debug | Historical CP4 email-rule backtracking issue was fixed. Browser workflow review corrected loading-state timing and preserved line breaks inside selected multiline spans. Release review fixed duplicate finding ID acceptance, stale scan results after reset/file replacement, same-file reselection, and reset being disabled during scans. | Focused and full test suites pass. |
 | 7 | Review | Rechecked browser state, finding validation, UTF-16 redaction, overlap handling, DOM text rendering, privacy boundaries, localhost runtime, documentation, and accessibility/responsive source. Added a reproducible synthetic manual demo procedure. | Complete for the current tree. A real graphical walkthrough was not available; no visual browser evidence is claimed. |
-| 8 | Ship | Release preparation started on 2026-12-10; a public release and retained final demo evidence are still outstanding. | In progress; not complete. |
+| 8 | Ship | On 2026-12-10, owner-approved annotated tag `v1.0.0` was pushed at `845db1e`; tag-triggered candidate CI succeeded and its artifact/checksum were downloaded and verified. Public release and owner clean-environment runtime validation remain outstanding. | In progress; not complete. |
 
 ## Workshop checkpoints (separate from lifecycle stages)
 
@@ -21,9 +21,9 @@ The owner-confirmed lifecycle names and order are from the GFG x OpenAI workshop
 | CP2 Diagram | Complete as a diagram artifact | `docs/architecture.svg`, aligned to `docs/architecture.md`. |
 | CP3 Test | Complete | `TxtScanContractTest.java`; 9 tests were added before implementation and failed on the absent route. |
 | CP4 Fix | Complete | Endpoint, validation, five detection rules, 7 additional tests, docs, offline test/package verification, and localhost smoke check; no redaction. |
-| CP5 Pull Request | Not started | No PR or remote repository action. |
+| CP5 Pull Request | Complete | PR #1 was merged into `main`; see the CP5 review/merge evidence below. |
 
-The lifecycle stage **Review** is distinct from CP5. Review is complete for the current browser workflow; CP5 remains not started.
+The lifecycle stage **Review** is distinct from CP5. Review is complete for the current browser workflow; CP5 Pull Request #1 is complete and merged. Ship remains in progress and is not complete.
 
 ## Project evidence
 
