@@ -11,7 +11,7 @@ The owner-confirmed lifecycle names and order are from the GFG x OpenAI workshop
 | 5 | Test | CP3's 9 tests, CP4 API tests, and scan regressions cover the API. Node tests exercise the workflow and app.js event flow. Current review results: 25 Node tests, 22 JUnit tests; clean offline package passed after granting local cache access. | Complete for current implementation; exact commands and a failed sandbox attempt are in `verification.md`. |
 | 6 | Debug | Historical CP4 email-rule backtracking issue was fixed. Browser workflow review corrected loading-state timing and preserved line breaks inside selected multiline spans. Release review fixed duplicate finding ID acceptance, stale scan results after reset/file replacement, same-file reselection, and reset being disabled during scans. | Focused and full test suites pass. |
 | 7 | Review | Rechecked browser state, finding validation, UTF-16 redaction, overlap handling, DOM text rendering, privacy boundaries, localhost runtime, documentation, and accessibility/responsive source. Added a reproducible synthetic manual demo procedure. | Complete for the current tree. A real graphical walkthrough was not available; no visual browser evidence is claimed. |
-| 8 | Ship | No formal release or retained live-demo evidence exists. | Not started. |
+| 8 | Ship | Release preparation started on 2026-12-10; a public release and retained final demo evidence are still outstanding. | In progress; not complete. |
 
 ## Workshop checkpoints (separate from lifecycle stages)
 
@@ -68,4 +68,10 @@ This preparation follows the repository's CP5 Pull Request checkpoint. The accep
 
 The approved branch `cp5/release-readiness-records` starts from `b0e0b15`. A repeatable API/Node-workflow original-preservation check and separate owner product-validation note were added; the owner report itself is not Codex Evidence Pack evidence. Folder scanning is documented only for user-selected directories known to contain no symlinks; this is an operational scope constraint, not enforced exclusion. The two raw stderr captures remain excluded.
 
-At preparation time, PR [#1](https://github.com/KishoreNMproject/share-safe/pull/1) was open and mergeable. After review, CP5 status is **complete as a Pull Request checkpoint**: PR #1 was merged into `main` using a merge commit, `b5ece1a8c498f7a9a02e96fa6e11556063dfd61d`. Lifecycle Ship remains not started.
+At preparation time, PR [#1](https://github.com/KishoreNMproject/share-safe/pull/1) was open and mergeable. After review, CP5 status is **complete as a Pull Request checkpoint**: PR #1 was merged into `main` using a merge commit, `b5ece1a8c498f7a9a02e96fa6e11556063dfd61d`. At that point lifecycle Ship had not started.
+
+## Ship Preparation (2026-12-10)
+
+The owner approved MIT for ShareSafe, SHA-pinned GitHub Actions tooling, a public GitHub Release with a manual publication gate, SHA-256 checksums without digital signing, and preservation of Git history with the prior privacy exposure disclosed. This task prepares a versioned `1.0.0` Windows candidate and validation automation; it does not create a tag or publish a release. Product-owner browser validation remains separate from Codex verification. Symlink exclusion remains unenforced, and the historical local-account-path exposure remains disclosed without rewriting history.
+
+Ship remains **in progress and incomplete** until the owner/legal review resolves third-party obligations, the release candidate passes the recorded checks, and the owner authorizes and performs the public release gate with actual artifact/demo evidence.

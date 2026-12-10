@@ -1,0 +1,23 @@
+ShareSafe 1.0.0 limitations
+==========================
+
+Detection is heuristic and may miss sensitive values or report ordinary text.
+A completed scan or sanitized filename does not prove that a file is safe to
+share. Review the findings and inspect every sanitized copy before sharing.
+
+Supported formats are UTF-8 .txt, .md, .csv, .log, .ini, .conf, .properties,
+.env, .java, .js, .ts, .py, .html, .css, .sql, .sh, .json, and .xml. YAML,
+PDF, office documents, images, archives, binary files, and unknown extensions
+are unsupported.
+
+Folder selection does not expose portable symbolic-link metadata. ShareSafe
+cannot detect or enforce symlink exclusion. Select only folders you know do
+not contain symbolic links.
+
+The app binds to 127.0.0.1:8080. Loopback is not authentication: other local
+processes may connect. The app is not designed for LAN or public exposure.
+Browser and server data is kept in memory during the workflow; memory is not
+securely erased. Local malware, extensions, OS paging, crashes, screenshots,
+and downloaded-file handling are outside the application's protection.
+
+ShareSafe does not bundle a Java runtime. Java 21 is required.

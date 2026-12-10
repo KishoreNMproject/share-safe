@@ -1,0 +1,23 @@
+ShareSafe 1.0.0 for Windows
+===========================
+
+Prerequisite
+------------
+Install a Java 21 runtime (JRE or JDK). Maven and Node.js are not required to
+run this packaged application.
+
+Start
+-----
+1. Extract the ShareSafe-1.0.0-windows.zip file to a folder you control.
+2. Double-click run-sharesafe.cmd, or run it from Command Prompt.
+3. Open http://127.0.0.1:8080/ in your browser.
+4. Press Ctrl+C in the launcher window to stop ShareSafe.
+
+The application binds only to 127.0.0.1. It does not upload scanned file
+contents to an external service. Select files only when you are ready to scan.
+ShareSafe processes supported files locally and never modifies their originals.
+
+If port 8080 is already in use, stop the other local application before
+starting ShareSafe. Do not expose or proxy this service to another network.
+
+See LIMITATIONS.txt and THIRD-PARTY-NOTICES.txt before use or redistribution.

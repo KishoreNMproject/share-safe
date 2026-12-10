@@ -1,0 +1,79 @@
+ShareSafe 1.0.0 — Third-party notices
+=====================================
+
+ShareSafe's executable JAR includes the following 30 nested runtime libraries.
+Their original LICENSE and NOTICE resources, when present in the distributed
+JAR, are copied to THIRD-PARTY-LICENSES/<artifact>/ in the distribution ZIP.
+The Apache License 2.0 text is included there. Preserve all these files when
+redistributing the application. ShareSafe's MIT license does not replace these
+third-party terms.
+
+Inventory was checked against the resolved Maven runtime dependency tree and the
+actual nested JAR names in the Spring Boot executable archive.
+
+Apache License 2.0:
+  org.springframework.boot:spring-boot:3.5.7
+  org.springframework.boot:spring-boot-autoconfigure:3.5.7
+  org.springframework.boot:spring-boot-jarmode-tools:3.5.7
+  org.springframework:spring-web:6.2.12
+  org.springframework:spring-beans:6.2.12
+  org.springframework:spring-webmvc:6.2.12
+  org.springframework:spring-aop:6.2.12
+  org.springframework:spring-context:6.2.12
+  org.springframework:spring-expression:6.2.12
+  org.springframework:spring-core:6.2.12
+  org.springframework:spring-jcl:6.2.12
+  org.apache.tomcat.embed:tomcat-embed-core:10.1.48
+  org.apache.tomcat.embed:tomcat-embed-el:10.1.48
+  org.apache.tomcat.embed:tomcat-embed-websocket:10.1.48
+  com.fasterxml.jackson.core:jackson-databind:2.19.2
+  com.fasterxml.jackson.core:jackson-annotations:2.19.2
+  com.fasterxml.jackson.core:jackson-core:2.19.2
+  com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.19.2
+  com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.19.2
+  com.fasterxml.jackson.module:jackson-module-parameter-names:2.19.2
+  org.apache.logging.log4j:log4j-to-slf4j:2.24.3
+  org.apache.logging.log4j:log4j-api:2.24.3
+  io.micrometer:micrometer-observation:1.15.5
+  io.micrometer:micrometer-commons:1.15.5
+  org.yaml:snakeyaml:2.4
+
+Other declared runtime license terms:
+  ch.qos.logback:logback-classic:1.5.20 and logback-core:1.5.20 are dual-
+  licensed under EPL 1.0 or LGPL 2.1 according to the 1.5.20 parent POM.
+  The upstream release LICENSE notice is included under
+  THIRD-PARTY-LICENSES/logback-1.5.20/. Full terms: the EPL 1.0 and LGPL 2.1
+  URLs in that notice. The exact parent POM is at
+  https://github.com/qos-ch/logback/blob/v_1.5.20/pom.xml. Those full Logback terms are not embedded in the JAR
+  and are not included in this candidate archive; resolve this compliance item
+  and include any required full license files before public release.
+  jakarta.annotation:jakarta.annotation-api:2.1.1 declares EPL 2.0, with a
+  GPL-2.0-with-Classpath-exception secondary license option. The full EPL 2.0
+  license and the project's NOTICE are copied from the JAR. This distribution
+  identifies EPL 2.0 as its chosen option.
+  org.slf4j:jul-to-slf4j:2.0.17 and org.slf4j:slf4j-api:2.0.17 use MIT terms;
+  their JAR license resources are copied when present.
+
+The Spring Boot Maven plugin also inserts spring-boot-jarmode-tools:3.5.7
+into the executable archive. Its embedded LICENSE/NOTICE resources are copied
+along with the other nested JAR resources.
+
+Release review item: the exact 1.5.20 parent POM declares EPL 1.0/LGPL 2.1,
+but neither complete Logback license text is carried in the nested JAR. This
+candidate includes the release-specific license notice and links, not the full
+terms. Confirm the chosen distribution option and include its full text before
+public distribution. The package script preserves embedded legal resources;
+it does not provide legal advice or resolve this item. No dependencies were
+added for this inventory.
+
+Third-party project source links:
+  Spring Boot: https://github.com/spring-projects/spring-boot
+  Spring Framework: https://github.com/spring-projects/spring-framework
+  Apache Tomcat: https://github.com/apache/tomcat
+  Jackson: https://github.com/FasterXML/jackson
+  Logback: https://github.com/qos-ch/logback
+  Log4j: https://github.com/apache/logging-log4j2
+  SLF4J: https://github.com/qos-ch/slf4j
+  Jakarta Annotations: https://github.com/eclipse-ee4j/common-annotations-api
+  SnakeYAML: https://github.com/snakeyaml/snakeyaml
+  Micrometer: https://github.com/micrometer-metrics/micrometer

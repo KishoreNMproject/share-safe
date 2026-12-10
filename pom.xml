@@ -13,7 +13,7 @@
 
     <groupId>com.sharesafe</groupId>
     <artifactId>sharesafe</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>ShareSafe</name>
     <description>Local-first sensitive information review and redaction.</description>
 

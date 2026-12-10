@@ -14,6 +14,7 @@
 - [Multi-format/folder Explain checkpoint](multi-format-folder-explain.md) — format strategy, batch boundaries, limits, and symlink limitation.
 - [Local TXT scanning API](../txt-scanning.md) — implemented request/response contract and current limitations.
 - [Project README](../../README.md) — setup, browser workflow, API, and current status for new developers.
+- [Release notes and package materials](../release/RELEASE_NOTES_v1.0.0.md) — versioned candidate notes, installation, limitations, and third-party notices.
 
 ## Current State
 
@@ -28,8 +29,9 @@
 - CP3 Test: completed and locally committed; its nine new contract tests were initially red because the endpoint did not exist.
 - CP4 Fix: endpoint and documented detection rules implemented; focused/full tests (16/16 and 20/20), offline package build, and localhost smoke check passed.
 - The fresh 2026-12-04 automated and localhost verification is recorded in [verification.md](verification.md#fresh-verification-run-2026-12-04). Codex graphical-browser verification and independent symlink exclusion remain outstanding.
-- Final runnable release/live demo evidence: **not available yet**. The feature is intended for a local runnable app; final release/demo evidence remains outstanding.
+- Final public release/live-demo evidence: **not available yet**. A versioned candidate ZIP has been generated and locally smoke-tested; the public release gate and final demo evidence remain outstanding.
 - Implementation and its verification are recorded; release activities remain incomplete. Product-owner validation is maintained separately from this Codex Evidence Pack. Lifecycle stage Ship is not complete.
+- The 2026-12-10 Ship preparation is in progress. The package, action workflow, license inventory, and final test evidence are recorded in `verification.md`; public release and Ship completion remain owner-gated.
 
 Codex did not perform a graphical browser walkthrough in this environment. The available browser/app inventory was empty, and Node browser automation packages were not installed. The owner-reported product walkthrough is documented separately and is not used as Codex verification; see the manual demo procedure for repeatable checks.
 

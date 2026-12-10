@@ -2,7 +2,7 @@
 
 **Inspect. Sanitize. Share with confidence.**
 
-ShareSafe is a local-first Windows application for inspecting supported text files, reviewing likely sensitive values, and downloading separate copies with only selected findings redacted. This is an early MVP; deterministic detection can miss sensitive information and does not certify a file as safe to share.
+ShareSafe is a local-first Windows application for inspecting supported text files, reviewing likely sensitive values, and downloading separate copies with only selected findings redacted. This is v1.0.0 release preparation; deterministic detection can miss sensitive information and does not certify a file as safe to share. A public GitHub Release has not been published.
 
 ## Current features
 
@@ -16,8 +16,9 @@ PDF, DOCX, XLSX, images, archives, YAML, and unknown formats are unsupported. Fi
 
 ## Technology and prerequisites
 
-- Java 21 JDK and Apache Maven; this repository does not include Maven Wrapper.
+- Java 21 JDK and Apache Maven to build; packaged distribution users need a Java 21 runtime. This repository does not include Maven Wrapper.
 - Spring Boot 3.5.7, Java 21, HTML/CSS, vanilla JavaScript, JUnit 5.
+- ShareSafe source code is licensed under MIT; executable third-party libraries retain their own notices and license terms in the distribution.
 - Node.js 18+ is needed only for the dependency-free JavaScript tests. Node/npm are not required to run ShareSafe.
 - A modern browser with folder upload support (`webkitdirectory`) for recursive folder selection. File selection works without folder upload support.
 - No database, external service, npm package, or frontend framework is required.
@@ -43,8 +44,18 @@ Stop with **Ctrl+C** in the Maven window. Build and run the executable JAR:
 
 ```powershell
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package
-java -jar .\target\sharesafe-0.1.0-SNAPSHOT.jar
+java -jar .\target\sharesafe-1.0.0.jar
 ```
+
+## Build a release candidate
+
+From PowerShell at the repository root, run:
+
+```powershell
+.\scripts\package-release.ps1
+```
+
+The script runs dependency-free Node tests and documentation/syntax checks, runs `mvn clean verify`, checks the resolved runtime JAR inventory against the third-party notice, and creates `target\release-candidate\ShareSafe-1.0.0-windows.zip` with a `.sha256` sidecar. The directory is ignored by Git. This is a candidate artifact, not a published release. See [release notes](docs/release/RELEASE_NOTES_v1.0.0.md), [installation instructions](docs/release/INSTALL.txt), and [limitations](docs/release/LIMITATIONS.txt).
 
 ## Use the browser workflow
 
@@ -71,10 +82,11 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:8080/api/scans' -Method Post `
 ```powershell
 node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs
 node --check src/main/resources/static/app.js
+node --check src/main/resources/static/workflow.js
 node --check src/main/resources/static/batch-workflow.js
 node scripts/check-doc-links.cjs
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test
-mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package
+mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" clean verify
 ```
 
 For a source-preservation check, first start ShareSafe and then run `node scripts/verify-original-preservation.cjs` in another terminal. It scans the synthetic fixture through the localhost API, applies one selected redaction with the existing Node workflow module, and compares the source SHA-256 before and after. This is API/workflow verification, not a graphical browser test or download-dialog check.
@@ -97,6 +109,9 @@ src/test/js/                            Node workflow tests
 src/test/resources/fixtures/            synthetic format and nested-folder fixtures
 docs/                                   requirements, architecture, API, privacy
 docs/evidence-pack/                     lifecycle, prompt, decisions, and verification evidence
+docs/release/                           candidate notes, install instructions, limits, and notices
+scripts/                                dependency-free packaging and verification scripts
+.github/workflows/                      SHA-pinned candidate build workflow; no auto-publish
 ```
 
-The owner reports completing a manual browser walkthrough on 2026-12-04; its provenance and unverified owner-run hash comparison are recorded separately in [product validation](docs/product-validation/owner-walkthrough-2026-12-04.md), outside the Codex Evidence Pack. Codex has not independently performed a graphical browser walkthrough. A separate API/workflow hash check is recorded in the Evidence Pack. [CP5 Pull Request #1](https://github.com/KishoreNMproject/share-safe/pull/1) was merged into `main` with merge commit `b5ece1a`; lifecycle Ship is not complete.
+The owner reports completing a manual browser walkthrough on 2026-12-04; its provenance and unverified owner-run hash comparison are recorded separately in [product validation](docs/product-validation/owner-walkthrough-2026-12-04.md), outside the Codex Evidence Pack. Codex has not independently performed a graphical browser walkthrough. A separate API/workflow hash check is recorded in the Evidence Pack. [CP5 Pull Request #1](https://github.com/KishoreNMproject/share-safe/pull/1) was merged into `main` with merge commit `b5ece1a`. A previously exposed local Windows account path remains in repository history, which was intentionally preserved; see the Evidence Pack. Ship preparation is underway; no release is published.

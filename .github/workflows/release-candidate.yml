@@ -1,0 +1,46 @@
+name: ShareSafe release candidate
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+
+      - name: Test and package release candidate
+        shell: pwsh
+        run: ./scripts/package-release.ps1
+
+      - name: Upload candidate files for manual review
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ShareSafe-${{ github.ref_name }}-release-candidate
+          path: |
+            target/release-candidate/ShareSafe-1.0.0-windows.zip
+            target/release-candidate/ShareSafe-1.0.0-windows.zip.sha256
+          if-no-files-found: error
+          retention-days: 14

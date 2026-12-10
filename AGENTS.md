@@ -12,6 +12,7 @@ Use Java 21, Spring Boot 3.5.7, Maven, HTML/CSS, vanilla JavaScript, JUnit 5, an
 - `src/main/resources/static`: `app.js` UI, `workflow.js` per-file scan/redaction, `batch-workflow.js` folder queue/limits, HTML and styles.
 - `src/test/java`, `src/test/js`, `src/test/resources/fixtures`: Java/API tests, browser workflow tests, synthetic fixtures.
 - `docs/evidence-pack`: lifecycle and checkpoint evidence. Java `storage` and `redaction` packages remain unused placeholders.
+- `scripts`: dependency-free release-candidate packaging and verification; `.github/workflows`: SHA-pinned candidate build workflow.
 
 Supported extensions and current limits are documented in `docs/txt-scanning.md`: 18 UTF-8 text formats, 5 MiB/file, 100 selected entries, 25 MiB aggregate, 1,000 findings/batch, one request at a time. Browser folder selection does not expose portable symlink metadata; do not claim symlink exclusion is verified.
 
@@ -24,9 +25,11 @@ mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test
 node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" spring-boot:run
+./scripts/package-release.ps1
 ```
 
 Open `http://127.0.0.1:8080/`; check `/api/status`. JavaScript tests need Node 18+ only; no npm install is used.
+The release script runs Node checks and `mvn clean verify`, then creates a Windows candidate ZIP under ignored `target/release-candidate/`. It never publishes a GitHub Release.
 
 ## Engineering and Privacy Rules
 

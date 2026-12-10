@@ -1,0 +1,27 @@
+# ShareSafe v1.0.0 release candidate notes
+
+ShareSafe is a local-first Windows application for inspecting supported text
+files, reviewing likely sensitive findings, and downloading separate copies
+with selected findings redacted.
+
+## Included
+
+- Explicit scanning for 18 supported UTF-8 text formats, including syntax
+  validation for JSON and XML.
+- Individual-file and nested-folder selection, per-file findings review,
+  selected-only redaction, and separate downloads.
+- Local processing with no cloud upload, telemetry, or server-side file
+  persistence. The service binds to `127.0.0.1:8080`.
+- Java 21, Spring Boot 3.5.7, Maven, HTML/CSS, and vanilla JavaScript.
+
+## Limitations
+
+Detection is deterministic and heuristic; it cannot guarantee discovery or
+removal of all sensitive values. Symlink exclusion is not enforced. See
+[`LIMITATIONS.txt`](LIMITATIONS.txt) and the repository's security/privacy
+documentation. The Git history retains the previously disclosed local account
+path exposure; history was preserved and not rewritten.
+
+This is a release candidate. No GitHub Release has been published. Review the
+third-party notices and include the selected full Logback license text before
+public publication.

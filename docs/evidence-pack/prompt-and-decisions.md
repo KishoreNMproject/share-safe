@@ -116,3 +116,12 @@ Prompt descriptions below summarize requests as recorded in prior project histor
 - The owner-reported walkthrough remains in `docs/product-validation/`; Codex API/Node verification is recorded separately. Symlink exclusion remains unenforced, historical log exposure remains acknowledged, and graphical-browser verification remains outstanding.
 - GitHub merged PR #1 into `main` with merge commit `b5ece1a8c498f7a9a02e96fa6e11556063dfd61d`. The active model identifier and reasoning effort were not exposed; neither is claimed.
 - Lifecycle Ship remains incomplete.
+
+## Ship Preparation (2026-12-10)
+
+- Prompt purpose: prepare a minimal v1.0.0 Windows distribution, checksums, reproducible tests/build packaging, and a manually gated GitHub Actions release-candidate workflow without publishing or completing Ship.
+- Owner approvals: MIT license; SHA-pinned GitHub Actions; public GitHub Release with manual publication; SHA-256 without digital signing; preserve Git history and retain the historical privacy disclosure.
+- Verified project copyright identity: `KishoreNMproject`, matching the GitHub repository owner and recent commit author. The private commit email is intentionally not copied to project artifacts.
+- Agent choices: keep Java 21 and existing Maven/application dependencies; package the Spring Boot executable JAR plus built-in Windows launcher/instructions/notices in a ZIP; use Windows PowerShell/.NET built-ins for archive and digest generation; leave the GitHub workflow artifact-only with read-only repository permissions and no release-publish token.
+- GitHub action refs were resolved through each official repository's tag-ref API and pinned to full commits: checkout v6 `d23441a48e516b6c34aea4fa41551a30e30af803`; setup-java v6 `d1374f8ac74474200d16ef8ecee22c7ae7a51880`; setup-node v6 `249970729cb0ef3589644e2896645e5dc5ba9c38`; upload-artifact v6 `b7c566a772e6b6bfb58ed0dc250532a479d7789f`.
+- The Maven runtime graph includes Logback 1.5.20, dual-licensed per its exact parent POM under EPL 1.0/LGPL 2.1; this is a legal-review item. No digital signature is planned. No model identifier or reasoning effort is asserted unless surfaced in the execution session.
