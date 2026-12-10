@@ -141,3 +141,10 @@ Prompt descriptions below summarize requests as recorded in prior project histor
 - Decision: use the exact Jakarta 2.1.1 version tag and Maven Central source JAR, pinned at SHA-256 `4b8abc5d33e33ad0cc53588532dafece90135cc83629429534af1c0900747094`. Include the upstream EPL 2.0, NOTICE, GPL 2.0, and GNU Classpath Exception texts; do not claim the conditional secondary-license terms are automatically satisfied.
 - Decision: add `.gitattributes` text normalization, Maven `project.build.outputTimestamp`, ordinal ZIP entry ordering, and a fixed local-wall-clock ZIP entry timestamp to remove checkout/build-time variance. Cross-runner identity will be reported only after comparing actual local and CI artifacts.
 - Preserve existing product-validation, privacy, and symlink records. No dependency or application behavior changes are intended. Model identifier and reasoning effort were not exposed.
+
+## Owner-Selected Third-Party License Routes (2026-12-10)
+
+- Prompt purpose: verify the existing release materials against the owner's decision to keep ShareSafe MIT-licensed, distribute Logback 1.5.20 using its EPL 1.0 option, and distribute Jakarta Annotations 2.1.1 using EPL 2.0, while preserving upstream alternative-license notices. The owner also specified free and open-source distribution; this does not change third-party terms.
+- Decision: clarify the distribution routes in `docs/release/THIRD-PARTY-NOTICES.txt`. Retain Logback's upstream dual-license notice and LGPL 2.1 text, and Jakarta's upstream conditional GPL/ClassPath alternative notice and texts. Do not describe ShareSafe MIT as applying to third-party components or claim legal certification.
+- Sources checked: exact Logback v_1.5.20 upstream `LICENSE.txt`; Jakarta Annotations 2.1.1 `LICENSE.md` and `NOTICE.md`; Eclipse EPL 1.0 and EPL 2.0 texts. The version-specific upstream notice identifies Jakarta's EPL 2.0 route and conditional GPL-2.0-with-Classpath-exception option. Qualified legal review remains outstanding.
+- Model identifier and reasoning effort were not exposed in this session.

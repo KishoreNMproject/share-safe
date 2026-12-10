@@ -46,11 +46,12 @@ Other declared runtime license terms:
   ch.qos.logback:logback-classic:1.5.20 and logback-core:1.5.20 are offered
   by QOS.ch under either EPL 1.0 or LGPL 2.1, at the licensee's choice. This
   is confirmed by the exact 1.5.20 upstream LICENSE.txt, parent POM, and
-  Maven Central POM. The distribution includes the
-  upstream notice plus complete EPL 1.0 and LGPL 2.1 texts under
-  THIRD-PARTY-LICENSES/logback-1.5.20/, and a separate notice summarizing the
-  EPL 1.0 object-code distribution provisions. The package does not make the
-  license election on a recipient's behalf.
+  Maven Central POM. ShareSafe distributes Logback under the EPL 1.0 option.
+  The upstream dual-license notice and both complete EPL 1.0 and LGPL 2.1
+  texts are retained under THIRD-PARTY-LICENSES/logback-1.5.20/, together
+  with a notice describing this distribution's EPL 1.0 object-code route.
+  The LGPL 2.1 materials preserve the upstream alternative-license notice;
+  they do not change ShareSafe's stated EPL 1.0 distribution route.
 
   The complete Logback v_1.5.20 source tree, including both runtime modules
   and build files, is included at
@@ -64,20 +65,15 @@ Other declared runtime license terms:
   Jakarta Annotations API 2.1.1 source JAR from Maven Central, with its
   version-specific source tag and SHA-256 recorded below.
 
-  The upstream Jakarta Annotations 2.1.1 notice declares EPL 2.0 and a
-  conditional GPL-2.0-with-Classpath-exception secondary option. This
-  distribution includes the complete EPL 2.0 text, upstream NOTICE, GPL 2.0
-  text, and Classpath Exception text. The version-specific source is available
-  at https://github.com/jakartaee/common-annotations-api/tree/2.1.1 and is
-  included in THIRD-PARTY-SOURCE/jakarta.annotation-api-2.1.1-sources.jar.
-  Its SHA-256 is 4b8abc5d33e33ad0cc53588532dafece90135cc83629429534af1c0900747094.
-  The upstream notice's secondary-license conditions still apply if that
-  option is relied upon.
-
-  jakarta.annotation:jakarta.annotation-api:2.1.1 declares EPL 2.0, with a
-  GPL-2.0-with-Classpath-exception secondary license option. The full EPL 2.0
-  license and the project's NOTICE are copied from the JAR. This distribution
-  identifies EPL 2.0 as its chosen option.
+  jakarta.annotation:jakarta.annotation-api:2.1.1 is distributed under the
+  EPL 2.0 option. Its upstream NOTICE also identifies a conditional
+  GPL-2.0-with-Classpath-exception secondary option. The package preserves the
+  upstream NOTICE and full license material, plus the GPL 2.0 and Classpath
+  Exception texts; the secondary option is not represented as selected by
+  ShareSafe. The version-specific source is available at
+  https://github.com/jakartaee/common-annotations-api/tree/2.1.1 and included
+  in THIRD-PARTY-SOURCE/jakarta.annotation-api-2.1.1-sources.jar. Its SHA-256
+  is 4b8abc5d33e33ad0cc53588532dafece90135cc83629429534af1c0900747094.
   org.slf4j:jul-to-slf4j:2.0.17 and org.slf4j:slf4j-api:2.0.17 use MIT terms;
   their JAR license resources are copied when present.
 
@@ -88,7 +84,8 @@ The Spring Boot Maven plugin also inserts spring-boot-jarmode-tools:3.5.7
 into the executable archive. Its embedded LICENSE/NOTICE resources are copied
 along with the other nested JAR resources.
 
-The Logback redistribution notice states the EPL 1.0 requirements concerning
+The Logback redistribution notice states this distribution's EPL 1.0 route and
+addresses the EPL 1.0 requirements concerning
 compliance with EPL terms, warranty disclaimers and liability exclusions on
 behalf of contributors, attribution of differing terms to ShareSafe alone,
 and source availability instructions. The bundled source archive is available

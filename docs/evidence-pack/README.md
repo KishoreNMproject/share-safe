@@ -33,6 +33,7 @@
 - Implementation and its verification are recorded; release activities remain incomplete. Product-owner validation is maintained separately from this Codex Evidence Pack. Lifecycle stage Ship is not complete.
 - The 2026-12-10 Ship preparation is in progress. The package, action workflow, license inventory, and final test evidence are recorded in `verification.md`; public release and Ship completion remain owner-gated.
 - Final release hardening is recorded in `verification.md`: license scope/notices and versioned source materials were added; local repeat builds match, but local and CI ZIP bytes differ in the executable JAR container. CI run `48539816179` succeeded on `24543a1`. No tag or public release has been created, and qualified legal review remains outstanding.
+- The 2026-12-10 owner-selected license routes are recorded in `prompt-and-decisions.md` and `verification.md`: ShareSafe-authored work remains MIT, Logback distribution uses EPL 1.0, and Jakarta Annotations distribution uses EPL 2.0; upstream alternatives remain included. The regenerated local candidate's 67-entry package and checksum were verified. Qualified legal review remains outstanding; no tag or public release was created.
 
 Codex did not perform a graphical browser walkthrough in this environment. The available browser/app inventory was empty, and Node browser automation packages were not installed. The owner-reported product walkthrough is documented separately and is not used as Codex verification; see the manual demo procedure for repeatable checks.
 
