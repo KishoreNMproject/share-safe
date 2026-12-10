@@ -72,15 +72,18 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:8080/api/scans' -Method Post `
 node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs
 node --check src/main/resources/static/app.js
 node --check src/main/resources/static/batch-workflow.js
+node scripts/check-doc-links.cjs
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test
 mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package
 ```
+
+For a source-preservation check, first start ShareSafe and then run `node scripts/verify-original-preservation.cjs` in another terminal. It scans the synthetic fixture through the localhost API, applies one selected redaction with the existing Node workflow module, and compares the source SHA-256 before and after. This is API/workflow verification, not a graphical browser test or download-dialog check.
 
 ## Privacy, security, and limitations
 
 The app binds only to `127.0.0.1:8080`. File contents go only to the local app after the user starts scanning; files are sent individually, with no external API, cloud upload, telemetry, analytics, or third-party script. The server does not persist source content or outputs. The browser keeps `File` references, decoded text, findings, and sanitized text in page memory until reset/page close; that is not secure memory erasure. Original files are never modified. Downloads are separate `text/plain;charset=utf-8` files.
 
-The browser's directory input supplies file entries and relative paths. The page rejects unsafe relative paths, but standard browser `File` entries do not expose a portable symlink flag. Therefore ShareSafe itself does not traverse symlinks, but it cannot independently prove that the browser's folder enumerator excluded every symlink target. Do not select a folder containing symlinks until graphical verification of the chosen browser's behavior is completed. This is a release limitation. The app does not extract archives or handle server-side paths.
+Folder scanning is in scope only for directories the user knows contain no symbolic links. The browser's directory input supplies file entries and relative paths, but standard browser `File` entries do not expose a portable symlink flag. ShareSafe rejects unsafe relative paths and does not traverse paths on the server; it cannot detect or enforce symlink exclusion. Do not select folders containing symlinks. The app does not extract archives or handle server-side paths.
 
 ## Project structure
 
@@ -96,4 +99,4 @@ docs/                                   requirements, architecture, API, privacy
 docs/evidence-pack/                     lifecycle, prompt, decisions, and verification evidence
 ```
 
-The browser verification procedure and current evidence are in [the Evidence Pack](docs/evidence-pack/README.md). Graphical browser verification remains outstanding; CP5 Pull Request and lifecycle Ship are not complete.
+The owner reports completing a manual browser walkthrough on 2026-12-04; its provenance and unverified owner-run hash comparison are recorded separately in [product validation](docs/product-validation/owner-walkthrough-2026-12-04.md), outside the Codex Evidence Pack. Codex has not independently performed a graphical browser walkthrough. A separate API/workflow hash check is recorded in the Evidence Pack. [CP5 Pull Request #1](https://github.com/KishoreNMproject/share-safe/pull/1) is open and unmerged; lifecycle Ship is not complete.

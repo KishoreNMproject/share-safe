@@ -61,3 +61,11 @@ The 2026-12-04 CP4 folder-safety follow-up, committed as `b68a60e`, adds an expl
 | CP5 Pull Request | Not started | No PR opened. |
 
 Lifecycle Review and Ship are not being claimed complete for this expansion. CP5 remains separate and not started.
+
+## CP5 Pull Request Preparation (2026-12-10)
+
+This preparation follows the repository's CP5 Pull Request checkpoint. The accepted lifecycle names remain Understand, Plan, Set up, Build, Test, Debug, Review, Ship. The workshop PDF is not in the repository; no additional lifecycle stage or requirement named “Automate” is inferred. Ship remains distinct from opening a PR and is not complete.
+
+The approved branch `cp5/release-readiness-records` starts from `b0e0b15`. A repeatable API/Node-workflow original-preservation check and separate owner product-validation note were added; the owner report itself is not Codex Evidence Pack evidence. Folder scanning is documented only for user-selected directories known to contain no symlinks; this is an operational scope constraint, not enforced exclusion. The two raw stderr captures remain excluded.
+
+CP5 status: **complete as a Pull Request checkpoint**; PR [#1](https://github.com/KishoreNMproject/share-safe/pull/1) is open, targets `main`, and is not merged. The branch was pushed and the PR was verified open through the connected GitHub integration. Lifecycle Ship remains not started.

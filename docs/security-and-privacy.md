@@ -12,7 +12,7 @@ The browser temporarily holds File references, decoded text, findings, selection
 
 Folder input relies on the browser's native directory picker and its returned `FileList`/relative paths. ShareSafe normalizes separators and rejects absolute paths, drive-prefixed paths, empty path components, `.`/`..`, and control characters. Relative paths are only used for display and safe flat output naming; they are not sent to the server or used as server filesystem paths. Unsupported and failed files never count as successfully scanned.
 
-Standard browser `File` records do not provide a portable symlink flag. ShareSafe itself does not walk the filesystem, but cannot independently verify that the browser's folder enumeration excludes every symlink target. This remains an unresolved release limitation; do not claim the symlink exclusion guarantee without actual platform/browser evidence and an enforcement mechanism. Until resolved, users should avoid folders containing symlinks.
+Folder scanning is operationally limited to directories the user knows contain no symbolic links. Standard browser `File` records do not provide a portable symlink flag. ShareSafe itself does not walk the filesystem, but cannot detect or enforce that the browser's folder enumeration excludes every symlink target. Do not claim the symlink exclusion guarantee; users must avoid folders containing symlinks. This remains an unresolved technical limitation.
 
 ## Threat model and limits
 

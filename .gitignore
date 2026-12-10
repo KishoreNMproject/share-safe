@@ -1,2 +1,4 @@
 target/
 *.class
+/docs/evidence-pack/verification-runs/2026-12-04_1442/maven-package.stderr.txt
+/docs/evidence-pack/verification-runs/2026-12-04_1442/maven-test.stderr.txt

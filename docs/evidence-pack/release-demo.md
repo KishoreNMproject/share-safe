@@ -1,6 +1,8 @@
 # Synthetic Local Demo Procedure
 
-This procedure is a repeatable manual walkthrough. It is not evidence that a graphical walkthrough has already been performed. Use only the committed synthetic fixture at `docs/evidence-pack/synthetic-demo.txt`.
+This procedure is a repeatable manual walkthrough. Codex did not perform a graphical walkthrough; product-owner validation is maintained separately from this Evidence Pack. Use only the committed synthetic fixture at `docs/evidence-pack/synthetic-demo.txt`.
+
+For a repeatable API/workflow original-preservation check while the service is running, use `node scripts/verify-original-preservation.cjs` in a second terminal. It posts the fixture to the localhost API, exercises selected redaction through `workflow.js` in Node memory, and compares the original SHA-256 before/after. It does not exercise a graphical browser or trigger an actual download dialog.
 
 1. Open PowerShell at the repository root and start ShareSafe:
 

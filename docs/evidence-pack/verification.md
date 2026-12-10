@@ -218,3 +218,31 @@ All file data used below is synthetic. Maven ran offline against the existing lo
 | Port check after packaged runtime | No `127.0.0.1:8080` listener remained after the smoke run. |
 
 Lifecycle Review is complete for the implemented scope, with graphical-browser and symlink-enforcement limitations recorded. Lifecycle Ship and CP5 Pull Request are not claimed; the task prohibits those actions.
+
+## CP5 Readiness Verification (2026-12-10)
+
+This is Codex-run verification on branch `cp5/release-readiness-records`, based on `b0e0b15`. It does not incorporate the owner's manual product-validation results; those are recorded separately under `docs/product-validation/`. No application runtime code or dependencies changed.
+
+| Command / check | Observed result |
+| --- | --- |
+| `node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs` | Exit 0; 40 passed, 0 failed/cancelled/skipped. |
+| `node --check src/main/resources/static/app.js`; `node --check src/main/resources/static/workflow.js`; `node --check src/main/resources/static/batch-workflow.js`; `node --check scripts/verify-original-preservation.cjs`; `node --check scripts/check-doc-links.cjs` | All five syntax checks passed. |
+| `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` | Initial sandboxed run stalled after Surefire reported a Java attach-pipe error and was interrupted; it is not counted as a pass. The same command rerun with sandbox escalation exited 0: 31 tests, 0 failures/errors/skips. Mockito/Byte Buddy dynamic-agent warnings remained. |
+| `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package` | Exit 0; 31 tests passed and Maven reported `BUILD SUCCESS`; executable JAR repackaged. |
+| `node scripts/check-doc-links.cjs` | Exit 0; local Markdown file links valid across 21 Markdown files. Fragment anchors are not checked. |
+| `git diff --check` | Exit 0; only Windows LF-to-CRLF advisory messages. |
+| Packaged runtime check and `node scripts/verify-original-preservation.cjs` | Service status was `UP` on `127.0.0.1:8080`. Synthetic fixture was 173 bytes; scan returned 2 findings, email selected; in-memory redaction created `synthetic-demo.sanitized.txt` while leaving the unselected synthetic credential text. SHA-256 before and after matched: `6b0d7bedf99392819322205ce2c57b89d691d130dcec448c69338ff6151ce5f7`. The original remained byte-identical. This verifies the real localhost HTTP API plus `workflow.js` logic in Node; it is not graphical-browser/download-dialog evidence. |
+| Model / reasoning effort | Exact model identifier and reasoning effort were not exposed; neither is claimed. |
+
+The API/workflow hash check is reproducible while ShareSafe is running: `node scripts/verify-original-preservation.cjs`. It reads the checked-in synthetic fixture, posts only to localhost, and writes no sanitized output or source file. No real personal data or credentials were used. No graphical browser walkthrough, browser identity/viewport, download dialog, or symlink behavior was verified by Codex.
+
+### CP5 delivery
+
+| Action | Observed result |
+| --- | --- |
+| `git switch -c cp5/release-readiness-records b0e0b15` | Created branch from `b0e0b15`. |
+| `git commit -m "Prepare ShareSafe CP5 release records"` | Created commit `a7ccd791d7297ef857635aca0584bbd79b31275e`. |
+| `git push --set-upstream origin cp5/release-readiness-records` | Exit 0; branch pushed and tracking `origin/cp5/release-readiness-records` set. |
+| GitHub PR creation and follow-up metadata read | PR [#1](https://github.com/KishoreNMproject/share-safe/pull/1), “Record ShareSafe walkthrough and release readiness,” targets `main`; open, unmerged, non-draft. GitHub reported it mergeable. |
+
+CP5 Pull Request is complete because the requested PR was created. No merge or release occurred. The lifecycle stage Ship remains not started. This verification record concerns Codex's PR workflow and does not include the owner's product-validation results.
