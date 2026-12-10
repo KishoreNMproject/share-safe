@@ -21,3 +21,5 @@ If port 8080 is already in use, stop the other local application before
 starting ShareSafe. Do not expose or proxy this service to another network.
 
 See LIMITATIONS.txt and THIRD-PARTY-NOTICES.txt before use or redistribution.
+The Logback source archive and both license texts are included in the
+THIRD-PARTY-SOURCE and THIRD-PARTY-LICENSES folders inside the ZIP.

@@ -55,7 +55,7 @@ From PowerShell at the repository root, run:
 .\scripts\package-release.ps1
 ```
 
-The script runs dependency-free Node tests and documentation/syntax checks, runs `mvn clean verify`, checks the resolved runtime JAR inventory against the third-party notice, and creates `target\release-candidate\ShareSafe-1.0.0-windows.zip` with a `.sha256` sidecar. The directory is ignored by Git. This is a candidate artifact, not a published release. See [release notes](docs/release/RELEASE_NOTES_v1.0.0.md), [installation instructions](docs/release/INSTALL.txt), and [limitations](docs/release/LIMITATIONS.txt).
+The script runs dependency-free Node tests and documentation/syntax checks, runs `mvn clean verify`, checks the resolved runtime JAR inventory against the third-party notice, downloads the SHA-pinned Logback 1.5.20 source archive for license completeness, and creates `target\release-candidate\ShareSafe-1.0.0-windows.zip` with a `.sha256` sidecar. It downloads no scanned user files or application dependencies beyond Maven's normal build. The directory is ignored by Git. This is a candidate artifact, not a published release. See [release notes](docs/release/RELEASE_NOTES_v1.0.0.md), [installation instructions](docs/release/INSTALL.txt), and [limitations](docs/release/LIMITATIONS.txt).
 
 ## Use the browser workflow
 

@@ -116,6 +116,35 @@ try {
         $logbackLicensePath = Join-Path $thirdPartyRoot 'logback-1.5.20\LOGBACK-LICENSE-1.5.20.txt'
         New-Item -ItemType Directory -Path (Split-Path -Parent $logbackLicensePath) -Force | Out-Null
         Copy-Item -LiteralPath 'docs\release\licenses\LOGBACK-LICENSE-1.5.20.txt' -Destination $logbackLicensePath
+        Copy-Item -LiteralPath 'docs\release\licenses\EPL-1.0.html' -Destination (Join-Path (Split-Path -Parent $logbackLicensePath) 'EPL-1.0.html')
+        Copy-Item -LiteralPath 'docs\release\licenses\LGPL-2.1.txt' -Destination (Join-Path (Split-Path -Parent $logbackLicensePath) 'LGPL-2.1.txt')
+
+        $sourceOutput = Join-Path $stageRoot 'THIRD-PARTY-SOURCE'
+        New-Item -ItemType Directory -Path $sourceOutput | Out-Null
+        $sourceArchiveName = 'logback-v_1.5.20-source.zip'
+        $sourceArchivePath = Join-Path $stageRoot $sourceArchiveName
+        Invoke-WebRequest -Uri 'https://github.com/qos-ch/logback/archive/refs/tags/v_1.5.20.zip' -OutFile $sourceArchivePath
+        $expectedSourceHash = '6da5c81ffc740e4c20116e18404d7ea1fcc345113205c563652099a2999d88ee'
+        $actualSourceHash = (Get-FileHash -LiteralPath $sourceArchivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actualSourceHash -ne $expectedSourceHash) {
+            throw 'The downloaded Logback v_1.5.20 source archive did not match its pinned SHA-256.'
+        }
+        $sourceZip = [System.IO.Compression.ZipFile]::OpenRead($sourceArchivePath)
+        try {
+            $sourceNames = @($sourceZip.Entries | ForEach-Object { $_.FullName })
+            foreach ($requiredSource in @('logback-v_1.5.20/LICENSE.txt', 'logback-v_1.5.20/pom.xml')) {
+                if ($sourceNames -notcontains $requiredSource) { throw "Logback source archive is missing $requiredSource." }
+            }
+            if (-not ($sourceNames | Where-Object { $_ -match '^logback-v_1\.5\.20/logback-classic/src/main/' })) {
+                throw 'Logback source archive contains no logback-classic source tree.'
+            }
+            if (-not ($sourceNames | Where-Object { $_ -match '^logback-v_1\.5\.20/logback-core/src/main/' })) {
+                throw 'Logback source archive contains no logback-core source tree.'
+            }
+        } finally {
+            $sourceZip.Dispose()
+        }
+        Move-Item -LiteralPath $sourceArchivePath -Destination (Join-Path $sourceOutput $sourceArchiveName)
 
         $zipPath = Join-Path $releaseRoot "ShareSafe-$version-windows.zip"
         $checksumPath = "$zipPath.sha256"
@@ -128,6 +157,9 @@ try {
             $entryNames = @($zip.Entries | ForEach-Object { $_.FullName })
             foreach ($required in @("ShareSafe-$version.jar", 'run-sharesafe.cmd', 'INSTALL.txt', 'LIMITATIONS.txt', 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt')) {
                 if ($entryNames -notcontains $required) { throw "Required distribution entry missing: $required" }
+            }
+            foreach ($requiredLicense in @('THIRD-PARTY-LICENSES/logback-1.5.20/LOGBACK-LICENSE-1.5.20.txt', 'THIRD-PARTY-LICENSES/logback-1.5.20/EPL-1.0.html', 'THIRD-PARTY-LICENSES/logback-1.5.20/LGPL-2.1.txt', 'THIRD-PARTY-SOURCE/logback-v_1.5.20-source.zip')) {
+                if ($entryNames -notcontains $requiredLicense) { throw "Required Logback compliance material missing: $requiredLicense" }
             }
             if ($entryNames | Where-Object { $_ -match '(^|/)(src|test|target|\.git|verification-runs)(/|$)|\.(stdout|stderr)\.txt$' }) {
                 throw 'The distribution contains a source, test, repository, or raw log path.'

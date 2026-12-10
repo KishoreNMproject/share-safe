@@ -22,6 +22,8 @@ removal of all sensitive values. Symlink exclusion is not enforced. See
 documentation. The Git history retains the previously disclosed local account
 path exposure; history was preserved and not rewritten.
 
-This is a release candidate. No GitHub Release has been published. Review the
-third-party notices and include the selected full Logback license text before
-public publication.
+This is a release candidate. No GitHub Release has been published. The ZIP
+includes Logback 1.5.20's upstream license notice, complete EPL 1.0 and LGPL
+2.1 texts, and a SHA-pinned archive of the corresponding upstream source tree.
+The license options remain available to recipients. Qualified review of the
+combined executable's obligations is still needed before public publication.
