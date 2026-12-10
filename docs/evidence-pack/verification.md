@@ -352,3 +352,8 @@ The baseline CI run `48529872620` predates these changes and is not evidence for
 | Extract CI ZIP; launch `run-sharesafe.cmd`; check `/api/status`; run `node scripts/verify-original-preservation.cjs` | Status `UP`; synthetic check passed with source SHA-256 `6b0d7bedf99392819322205ce2c57b89d691d130dcec448c69338ff6151ce5f7` unchanged. Follow-up inspection found no process or listener left on port 8080. This remains localhost/API plus Node workflow verification, not clean-environment or graphical-browser verification. |
 
 No tag or GitHub Release was created. The CI artifact is the authoritative candidate produced from the pushed implementation commit; publish only that exact ZIP and matching sidecar after qualified legal review and the owner publication gate. Local/CI byte equality remains a documented limitation, not a passed check.
+
+### Execution notes
+
+- Initial `gh auth status` reported the stored credential invalid. The official `gh auth login --hostname github.com --git-protocol https --web` device flow completed with owner authorization; a subsequent `gh auth status` confirmed the account through the OS keyring. No access token or one-time code was recorded in files.
+- The first sandboxed `git add` for the post-CI evidence update was denied while creating `.git/index.lock`; inspection found no lock file and no active Git process. The same three Evidence Pack files were staged successfully with the required elevated Git operation. The staged privacy scan found zero credential/private-key/local-account-path patterns, zero raw logs, and no `data/db.json`.
