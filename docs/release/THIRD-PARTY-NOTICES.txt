@@ -5,8 +5,10 @@ ShareSafe's executable JAR includes the following 30 nested runtime libraries.
 Their original LICENSE and NOTICE resources, when present in the distributed
 JAR, are copied to THIRD-PARTY-LICENSES/<artifact>/ in the distribution ZIP.
 The Apache License 2.0 text is included there. Preserve all these files when
-redistributing the application. ShareSafe's MIT license does not replace these
-third-party terms.
+redistributing the application. The repository's MIT license applies only to
+original ShareSafe-authored code and documentation. It does not replace or
+relicense bundled third-party components; each retains the license terms and
+notices identified below and in its included license files.
 
 Inventory was checked against the resolved Maven runtime dependency tree and the
 actual nested JAR names in the Spring Boot executable archive.
@@ -44,9 +46,11 @@ Other declared runtime license terms:
   ch.qos.logback:logback-classic:1.5.20 and logback-core:1.5.20 are offered
   by QOS.ch under either EPL 1.0 or LGPL 2.1, at the licensee's choice. This
   is confirmed by the exact 1.5.20 upstream LICENSE.txt, parent POM, and
-  Maven Central POM. The distribution preserves that choice and includes the
+  Maven Central POM. The distribution includes the
   upstream notice plus complete EPL 1.0 and LGPL 2.1 texts under
-  THIRD-PARTY-LICENSES/logback-1.5.20/.
+  THIRD-PARTY-LICENSES/logback-1.5.20/, and a separate notice summarizing the
+  EPL 1.0 object-code distribution provisions. The package does not make the
+  license election on a recipient's behalf.
 
   The complete Logback v_1.5.20 source tree, including both runtime modules
   and build files, is included at
@@ -56,8 +60,20 @@ Other declared runtime license terms:
   The source is also available from
   https://github.com/qos-ch/logback/tree/v_1.5.20 and Maven Central's
   logback-classic and logback-core 1.5.20 source artifacts. Including source
-  supports access under either stated option; this notice does not determine
-  whether every condition for ShareSafe's combined executable is met.
+  supports access under either stated option. The ZIP also includes the
+  Jakarta Annotations API 2.1.1 source JAR from Maven Central, with its
+  version-specific source tag and SHA-256 recorded below.
+
+  The upstream Jakarta Annotations 2.1.1 notice declares EPL 2.0 and a
+  conditional GPL-2.0-with-Classpath-exception secondary option. This
+  distribution includes the complete EPL 2.0 text, upstream NOTICE, GPL 2.0
+  text, and Classpath Exception text. The version-specific source is available
+  at https://github.com/jakartaee/common-annotations-api/tree/2.1.1 and is
+  included in THIRD-PARTY-SOURCE/jakarta.annotation-api-2.1.1-sources.jar.
+  Its SHA-256 is 4b8abc5d33e33ad0cc53588532dafece90135cc83629429534af1c0900747094.
+  The upstream notice's secondary-license conditions still apply if that
+  option is relied upon.
+
   jakarta.annotation:jakarta.annotation-api:2.1.1 declares EPL 2.0, with a
   GPL-2.0-with-Classpath-exception secondary license option. The full EPL 2.0
   license and the project's NOTICE are copied from the JAR. This distribution
@@ -65,21 +81,25 @@ Other declared runtime license terms:
   org.slf4j:jul-to-slf4j:2.0.17 and org.slf4j:slf4j-api:2.0.17 use MIT terms;
   their JAR license resources are copied when present.
 
+Logback EPL 1.0 redistribution notice:
+  THIRD-PARTY-LICENSES/logback-1.5.20/LOGBACK-EPL-1.0-DISTRIBUTION-NOTICE.txt
+
 The Spring Boot Maven plugin also inserts spring-boot-jarmode-tools:3.5.7
 into the executable archive. Its embedded LICENSE/NOTICE resources are copied
 along with the other nested JAR resources.
 
-License materials and source are now present in the candidate. The EPL path
-requires the distributor's object-code terms to preserve the EPL disclaimers,
-identify differing terms as those of the distributor alone, and state how
-source is reasonably obtainable. The LGPL path carries its own conditions,
-including the corresponding-source and replaceability requirements for a
-combined work. ShareSafe's MIT LICENSE applies to ShareSafe-authored material;
-it does not relicense Logback or displace either Logback option. A qualified
-review is still needed to determine how the MIT-licensed executable and
-launcher notices interact with the EPL/LGPL option chosen by a recipient and
-to confirm the distribution terms and obligations for the combined JAR.
-Do not describe this inventory as legal clearance. No dependencies were added.
+The Logback redistribution notice states the EPL 1.0 requirements concerning
+compliance with EPL terms, warranty disclaimers and liability exclusions on
+behalf of contributors, attribution of differing terms to ShareSafe alone,
+and source availability instructions. The bundled source archive is available
+within the same distribution, and upstream locations are listed above.
+The LGPL path carries separate conditions, including corresponding-source and
+replaceability requirements for a combined work. Qualified legal review is
+still needed to determine the treatment of the combined executable under the
+recipient-selected Logback option, the effect of the distributor statements,
+and any conditional commercial-distribution obligations. Jakarta's
+secondary-license path also has conditions. This inventory is not legal
+clearance or a compliance certification. No dependencies were added.
 
 Third-party project source links:
   Spring Boot: https://github.com/spring-projects/spring-boot

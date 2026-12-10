@@ -2,6 +2,10 @@ MIT License
 
 Copyright (c) 2026 KishoreNMproject
 
+This MIT license applies only to original ShareSafe-authored code and
+documentation. Bundled third-party components retain their own applicable
+licenses and notices, which are included with the distribution.
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

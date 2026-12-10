@@ -32,6 +32,7 @@
 - Final public release/live-demo evidence: **not available yet**. A versioned candidate ZIP has been generated and locally smoke-tested; the public release gate and final demo evidence remain outstanding.
 - Implementation and its verification are recorded; release activities remain incomplete. Product-owner validation is maintained separately from this Codex Evidence Pack. Lifecycle stage Ship is not complete.
 - The 2026-12-10 Ship preparation is in progress. The package, action workflow, license inventory, and final test evidence are recorded in `verification.md`; public release and Ship completion remain owner-gated.
+- Final release hardening is underway: license scope/notices, source materials, and build/package reproducibility are being verified. Latest observed local candidate and CI results are recorded in `verification.md`; no tag or public release has been created, and qualified legal review remains outstanding.
 
 Codex did not perform a graphical browser walkthrough in this environment. The available browser/app inventory was empty, and Node browser automation packages were not installed. The owner-reported product walkthrough is documented separately and is not used as Codex verification; see the manual demo procedure for repeatable checks.
 

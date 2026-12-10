@@ -75,3 +75,7 @@ At preparation time, PR [#1](https://github.com/KishoreNMproject/share-safe/pull
 The owner approved MIT for ShareSafe, SHA-pinned GitHub Actions tooling, a public GitHub Release with a manual publication gate, SHA-256 checksums without digital signing, and preservation of Git history with the prior privacy exposure disclosed. This task prepares a versioned `1.0.0` Windows candidate and validation automation; it does not create a tag or publish a release. Product-owner browser validation remains separate from Codex verification. Symlink exclusion remains unenforced, and the historical local-account-path exposure remains disclosed without rewriting history.
 
 Ship remains **in progress and incomplete** until the owner/legal review resolves third-party obligations, the release candidate passes the recorded checks, and the owner authorizes and performs the public release gate with actual artifact/demo evidence.
+
+### Final release hardening follow-up (2026-12-10)
+
+This follow-up improves the release materials and build repeatability. It does not complete Ship: legal review, a CI artifact for the final pushed source, and the owner-approved public release gate remain pending. No v1.0.0 tag or GitHub Release is created in this work.

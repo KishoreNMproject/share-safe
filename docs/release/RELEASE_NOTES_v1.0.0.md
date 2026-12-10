@@ -24,6 +24,10 @@ path exposure; history was preserved and not rewritten.
 
 This is a release candidate. No GitHub Release has been published. The ZIP
 includes Logback 1.5.20's upstream license notice, complete EPL 1.0 and LGPL
-2.1 texts, and a SHA-pinned archive of the corresponding upstream source tree.
-The license options remain available to recipients. Qualified review of the
-combined executable's obligations is still needed before public publication.
+2.1 texts, an EPL 1.0 redistribution notice, and a SHA-pinned archive of its
+source tree. It also includes Jakarta Annotations API 2.1.1's EPL 2.0 and
+upstream notice, version-specific source JAR, and GPL 2.0/Classpath Exception
+texts referenced by its secondary-license notice. The ShareSafe MIT license
+applies only to original ShareSafe-authored code and documentation. Qualified
+legal review of the combined executable and license options remains required;
+no legal compliance certification is claimed.

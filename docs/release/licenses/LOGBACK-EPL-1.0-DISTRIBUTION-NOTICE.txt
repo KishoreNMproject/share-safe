@@ -1,0 +1,45 @@
+Logback 1.5.20 — EPL 1.0 object-code distribution notice
+=========================================================
+
+Logback Classic and Logback Core 1.5.20 are offered upstream under either
+the Eclipse Public License 1.0 (EPL-1.0) or the GNU Lesser General Public
+License 2.1 (LGPL-2.1), at the licensee's choice. See the accompanying
+LOGBACK-LICENSE-1.5.20.txt and complete license texts. This notice describes
+the EPL 1.0 option and does not elect an option for a recipient.
+
+EPL 1.0 section 3 requires a contributor distributing object code under its
+own license agreement to comply with the EPL and to ensure that its license
+agreement effectively:
+
+1. Disclaims on behalf of all Contributors all express and implied warranties
+   and conditions, including title, non-infringement, merchantability, and
+   fitness for a particular purpose.
+2. Excludes on behalf of all Contributors liability for direct, indirect,
+   special, incidental, and consequential damages, including lost profits.
+3. States that provisions differing from the EPL are offered by that
+   Contributor alone, not by any other party.
+4. States that source code is available from that Contributor and explains
+   how to obtain it reasonably through a customary software-exchange medium.
+
+For this distribution, ShareSafe identifies itself as the redistributor and
+states that, to the extent ShareSafe's separate object-code terms are treated
+as a different license agreement for Logback, ShareSafe alone offers those
+different terms; ShareSafe effectively disclaims on behalf of all other
+Logback Contributors all warranties and conditions identified in item 1 and
+effectively excludes on their behalf all liability for the damages identified
+in item 2. These statements do not extend ShareSafe's MIT license to Logback.
+The complete Logback v_1.5.20 source archive is included at
+THIRD-PARTY-SOURCE/logback-v_1.5.20-source.zip and is available from the
+versioned upstream source at https://github.com/qos-ch/logback/tree/v_1.5.20.
+The included archive's SHA-256 is recorded in THIRD-PARTY-NOTICES.txt.
+For recipients using EPL 1.0 for Logback, ShareSafe states that the source is
+available from ShareSafe in the distribution's THIRD-PARTY-SOURCE directory
+and provides the versioned upstream location above.
+
+ShareSafe's MIT license applies only to original ShareSafe-authored code and
+documentation. It does not relicense Logback. Whether these statements and
+the combined executable's licensing presentation satisfy the applicable
+redistribution obligations requires qualified legal review; this notice is
+not legal advice or a compliance certification.
+
+Source terms: EPL-1.0, section 3. Full text is included as EPL-1.0.html.

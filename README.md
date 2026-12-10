@@ -18,7 +18,7 @@ PDF, DOCX, XLSX, images, archives, YAML, and unknown formats are unsupported. Fi
 
 - Java 21 JDK and Apache Maven to build; packaged distribution users need a Java 21 runtime. This repository does not include Maven Wrapper.
 - Spring Boot 3.5.7, Java 21, HTML/CSS, vanilla JavaScript, JUnit 5.
-- ShareSafe source code is licensed under MIT; executable third-party libraries retain their own notices and license terms in the distribution.
+- Original ShareSafe-authored code and documentation are licensed under MIT; bundled third-party libraries retain their own licenses and notices in the distribution.
 - Node.js 18+ is needed only for the dependency-free JavaScript tests. Node/npm are not required to run ShareSafe.
 - A modern browser with folder upload support (`webkitdirectory`) for recursive folder selection. File selection works without folder upload support.
 - No database, external service, npm package, or frontend framework is required.
@@ -55,7 +55,7 @@ From PowerShell at the repository root, run:
 .\scripts\package-release.ps1
 ```
 
-The script runs dependency-free Node tests and documentation/syntax checks, runs `mvn clean verify`, checks the resolved runtime JAR inventory against the third-party notice, downloads the SHA-pinned Logback 1.5.20 source archive for license completeness, and creates `target\release-candidate\ShareSafe-1.0.0-windows.zip` with a `.sha256` sidecar. It downloads no scanned user files or application dependencies beyond Maven's normal build. The directory is ignored by Git. This is a candidate artifact, not a published release. See [release notes](docs/release/RELEASE_NOTES_v1.0.0.md), [installation instructions](docs/release/INSTALL.txt), and [limitations](docs/release/LIMITATIONS.txt).
+The script runs dependency-free Node tests and documentation/syntax checks, runs `mvn clean verify`, checks the resolved runtime JAR inventory against the third-party notice, downloads SHA-pinned Logback and Jakarta Annotations source materials, and creates `target\release-candidate\ShareSafe-1.0.0-windows.zip` with a `.sha256` sidecar. Maven and ZIP entry timestamps are fixed and text checkout line endings are normalized to improve reproducibility. It downloads no scanned user files or new application dependencies. The directory is ignored by Git. This is a candidate artifact, not a published release. See [release notes](docs/release/RELEASE_NOTES_v1.0.0.md), [installation instructions](docs/release/INSTALL.txt), [limitations](docs/release/LIMITATIONS.txt), and [third-party notices](docs/release/THIRD-PARTY-NOTICES.txt).
 
 ## Use the browser workflow
 
