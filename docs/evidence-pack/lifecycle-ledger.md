@@ -78,4 +78,4 @@ Ship remains **in progress and incomplete** until the owner/legal review resolve
 
 ### Final release hardening follow-up (2026-12-10)
 
-This follow-up improves the release materials and build repeatability. It does not complete Ship: legal review, a CI artifact for the final pushed source, and the owner-approved public release gate remain pending. No v1.0.0 tag or GitHub Release is created in this work.
+This follow-up improves the release materials and build repeatability. CI produced a successful candidate for implementation commit `24543a1`; local and CI ZIP bytes are not identical because the executable JAR archive bytes differ despite matching expanded entries. It does not complete Ship: qualified legal review and the owner-approved public release gate remain pending. No v1.0.0 tag or GitHub Release is created in this work.
