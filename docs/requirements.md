@@ -35,4 +35,4 @@ Folder scanning is operationally limited to directories the user knows contain n
 
 ## Non-goals
 
-No guaranteed secret discovery, automatic redaction, original-file overwrite, ZIP export, cloud/AI analysis, or support for binary/document extraction is provided. The owner-reported manual walkthrough is documented separately from Codex Evidence Pack records. CP5 Pull Request and lifecycle Ship are tracked separately; neither should be inferred from the other.
+No guaranteed secret discovery, automatic redaction, original-file overwrite, ZIP export, cloud/AI analysis, or support for binary/document extraction is provided. The owner-reported manual walkthrough is documented separately from Codex Evidence Pack records. CP5 Pull Request #1 is open and unmerged; lifecycle Ship remains incomplete.

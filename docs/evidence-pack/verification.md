@@ -235,3 +235,14 @@ This is Codex-run verification on branch `cp5/release-readiness-records`, based 
 | Model / reasoning effort | Exact model identifier and reasoning effort were not exposed; neither is claimed. |
 
 The API/workflow hash check is reproducible while ShareSafe is running: `node scripts/verify-original-preservation.cjs`. It reads the checked-in synthetic fixture, posts only to localhost, and writes no sanitized output or source file. No real personal data or credentials were used. No graphical browser walkthrough, browser identity/viewport, download dialog, or symlink behavior was verified by Codex.
+
+### CP5 delivery
+
+| Action | Observed result |
+| --- | --- |
+| `git switch -c cp5/release-readiness-records b0e0b15` | Created branch from `b0e0b15`. |
+| `git commit -m "Prepare ShareSafe CP5 release records"` | Created commit `a7ccd791d7297ef857635aca0584bbd79b31275e`. |
+| `git push --set-upstream origin cp5/release-readiness-records` | Exit 0; branch pushed and tracking `origin/cp5/release-readiness-records` set. |
+| GitHub PR creation and follow-up metadata read | PR [#1](https://github.com/KishoreNMproject/share-safe/pull/1), “Record ShareSafe walkthrough and release readiness,” targets `main`; open, unmerged, non-draft. GitHub reported it mergeable. |
+
+CP5 Pull Request is complete because the requested PR was created. No merge or release occurred. The lifecycle stage Ship remains not started. This verification record concerns Codex's PR workflow and does not include the owner's product-validation results.
