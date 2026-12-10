@@ -108,3 +108,11 @@ Prompt descriptions below summarize requests as recorded in prior project histor
 - Keep the two raw untracked Maven stderr captures excluded. Historical log exposure is acknowledged and this work does not rewrite history.
 - Canonical lifecycle vocabulary remains the owner-confirmed eight stages ending in Ship. “Automate” does not appear in the repository's confirmed list, and the workshop PDF is unavailable here; no missing requirements are guessed.
 - Model identifier and reasoning effort were not exposed in the active session; no specific values are asserted.
+
+## CP5 Review and Merge (2026-12-10)
+
+- Prompt purpose: review PR #1 and its full change set, independently rerun the recorded checks, assess privacy/evidence consistency, and merge to `main` with a merge commit only if no blocker remained. No application behavior was in scope.
+- Decision: the PR contained documentation, Evidence Pack records, `.gitignore` entries, and two dependency-free verification scripts only. No runtime code, tests, dependency manifest, or raw logs changed. No merge-blocking defect was found; GitHub reported the PR mergeable and no status checks or Actions runs were configured for its head.
+- The owner-reported walkthrough remains in `docs/product-validation/`; Codex API/Node verification is recorded separately. Symlink exclusion remains unenforced, historical log exposure remains acknowledged, and graphical-browser verification remains outstanding.
+- GitHub merged PR #1 into `main` with merge commit `b5ece1a8c498f7a9a02e96fa6e11556063dfd61d`. The active model identifier and reasoning effort were not exposed; neither is claimed.
+- Lifecycle Ship remains incomplete.

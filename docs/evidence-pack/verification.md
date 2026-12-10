@@ -246,3 +246,22 @@ The API/workflow hash check is reproducible while ShareSafe is running: `node sc
 | GitHub PR creation and follow-up metadata read | PR [#1](https://github.com/KishoreNMproject/share-safe/pull/1), “Record ShareSafe walkthrough and release readiness,” targets `main`; open, unmerged, non-draft. GitHub reported it mergeable. |
 
 CP5 Pull Request is complete because the requested PR was created. No merge or release occurred. The lifecycle stage Ship remains not started. This verification record concerns Codex's PR workflow and does not include the owner's product-validation results.
+
+## CP5 Review, Merge, and Main Synchronization (2026-12-10)
+
+This review inspected the complete 13-file PR diff and the two PR commits (`a7ccd791d7297ef857635aca0584bbd79b31275e` and `6a2ae176ef9f8de9e21c2da7ac2dee574feebab5`). The PR contained docs, ignore rules, and dependency-free verification scripts; no application runtime source, tests, dependency manifest, or raw verification logs changed. The two ignored raw stderr files were not opened, staged, or included. A changed-file pattern scan found no private-key block, common token pattern, or unredacted Windows account path. `data/db.json` was absent. The owner-reported product walkthrough remains separate from Codex verification.
+
+| Command / action | Observed result |
+| --- | --- |
+| `git fetch origin`; inspect current refs and PR diff | Fetch succeeded. PR head remained `6a2ae176ef9f8de9e21c2da7ac2dee574feebab5`; base remained `b0e0b15a32b44752d469712b987af55f9b61c492`; working tree was clean. |
+| `node --test src/test/js/workflow.test.cjs src/test/js/batch-workflow.test.cjs src/test/js/app.test.cjs` | Exit 0; 40 passed, 0 failures/cancelled/skipped. |
+| `node --check` for `app.js`, `workflow.js`, `batch-workflow.js`, and both scripts; `node scripts/check-doc-links.cjs` | All five syntax checks passed; 21 Markdown files had valid local file links (anchors are not checked). |
+| `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" test` | Exit 0; 31 tests, 0 failures/errors/skips. |
+| `mvn "-Dmaven.repo.local=$env:USERPROFILE\.m2\repository" package` | Exit 0; 31 tests passed; Maven reported `BUILD SUCCESS` and repackaged the executable JAR. |
+| Packaged runtime plus `node scripts/verify-original-preservation.cjs` | `/api/status` returned `UP` on `127.0.0.1:8080`; API/Node workflow verification passed with the synthetic fixture. SHA-256 before and after was `6b0d7bedf99392819322205ce2c57b89d691d130dcec448c69338ff6151ce5f7`; original remained byte-identical. Service was stopped and no port-8080 listener remained. This was not graphical-browser or download-dialog verification. |
+| Changed-file scan; `git diff --check origin/main...origin/cp5/release-readiness-records` | No secret/account-path pattern matches; no raw logs or dependency manifest in the PR diff; whitespace check passed. |
+| GitHub commit status and Actions run lookup for PR head | No status contexts and no pull-request workflow runs were reported. These are absent checks, not passing CI. |
+| GitHub PR review state and merge | PR #1 was open and mergeable immediately before merge; GitHub reported it merged at 2026-12-10 09:09:42 UTC using merge commit `b5ece1a8c498f7a9a02e96fa6e11556063dfd61d`. |
+| `git switch main`; `git pull --ff-only origin main` | Local `main` fast-forwarded from `b0e0b15` to merge commit `b5ece1a8c498f7a9a02e96fa6e11556063dfd61d`. The merge commit has parents `b0e0b15a32b44752d469712b987af55f9b61c492` and `6a2ae176ef9f8de9e21c2da7ac2dee574feebab5`. |
+
+The earlier sandboxed Maven attempt recorded above was a transient Surefire attach-pipe issue; the approved escalated retry passed, and both Maven commands passed again in this review. It is not an unresolved test failure. CP5 Pull Request is complete and merged. No release was published; lifecycle Ship remains not started. Model identifier and reasoning effort were not exposed.

@@ -68,4 +68,4 @@ This preparation follows the repository's CP5 Pull Request checkpoint. The accep
 
 The approved branch `cp5/release-readiness-records` starts from `b0e0b15`. A repeatable API/Node-workflow original-preservation check and separate owner product-validation note were added; the owner report itself is not Codex Evidence Pack evidence. Folder scanning is documented only for user-selected directories known to contain no symlinks; this is an operational scope constraint, not enforced exclusion. The two raw stderr captures remain excluded.
 
-CP5 status: **complete as a Pull Request checkpoint**; PR [#1](https://github.com/KishoreNMproject/share-safe/pull/1) is open, targets `main`, and is not merged. The branch was pushed and the PR was verified open through the connected GitHub integration. Lifecycle Ship remains not started.
+At preparation time, PR [#1](https://github.com/KishoreNMproject/share-safe/pull/1) was open and mergeable. After review, CP5 status is **complete as a Pull Request checkpoint**: PR #1 was merged into `main` using a merge commit, `b5ece1a8c498f7a9a02e96fa6e11556063dfd61d`. Lifecycle Ship remains not started.
