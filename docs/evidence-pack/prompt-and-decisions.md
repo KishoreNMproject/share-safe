@@ -176,3 +176,10 @@ Prompt descriptions below summarize requests as recorded in prior project histor
 - Source check: official landing page and activation guide were read. The public activation guide visibly specifies Name, Email, and an activation-summary screenshot, whose contents are OS/shell, tools/versions, test outcomes, and limitations/errors. A distinct project submission form schema was not exposed, so no additional exact fields were inferred.
 - Evidence check: lifecycle names remain the owner-confirmed eight-stage sequence; the workshop recap PDF was not available in the repository. The five workshop checkpoints remain separate. Model identifiers and reasoning effort remain recorded as not exposed where that was the actual observation.
 - Outcome: release/repository/evidence links are grouped in `docs/evidence-pack/README.md`. The GFG form was not submitted by Codex.
+
+## Comprehensive evidence-pack request (2026-12-28)
+
+- Prompt purpose: recover project-scoped chats and metadata, supplement the Evidence Pack with a session index, transcripts, model/reasoning and token ledgers, capability map, completeness report, and consolidated submission document.
+- Actual recovery boundary: project-scoped Codex history was not exposed for the requested checkout; unfiltered histories were not accessed. Existing repository prompt entries remain summaries. Exact responses, session IDs, per-message timestamps, and token counts are unavailable.
+- Outcome: new ledgers explicitly mark gaps, preserve existing evidence, and avoid local account paths, credentials, unrelated conversations, or private instructions.
+- Model identifier and reasoning effort: not exposed in durable session metadata for this task.

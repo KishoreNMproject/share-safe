@@ -109,9 +109,9 @@ src/test/js/                            Node workflow tests
 src/test/resources/fixtures/            synthetic format and nested-folder fixtures
 docs/                                   requirements, architecture, API, privacy
 docs/evidence-pack/                     lifecycle, prompt, decisions, and verification evidence
-docs/release/                           candidate notes, install instructions, limits, and notices
+docs/release/                           v1.0.0 release notes, install instructions, limits, and notices
 scripts/                                dependency-free packaging and verification scripts
 .github/workflows/                      SHA-pinned candidate build workflow; no auto-publish
 ```
 
-The owner reports completing a manual browser walkthrough on 2026-12-04; its provenance and unverified owner-run hash comparison are recorded separately in [product validation](docs/product-validation/owner-walkthrough-2026-12-04.md), outside the Codex Evidence Pack. Codex has not independently performed a graphical browser walkthrough. A separate API/workflow hash check is recorded in the Evidence Pack. [CP5 Pull Request #1](https://github.com/KishoreNMproject/share-safe/pull/1) was merged into `main` with merge commit `b5ece1a`. A previously exposed local Windows account path remains in repository history, which was intentionally preserved; see the Evidence Pack. Ship preparation is underway; no release is published.
+The owner-assisted Edge workflow is recorded separately in [product validation](docs/product-validation/assisted-release-validation-2026-12-10.md), outside the Codex Evidence Pack. Original-file hash comparisons and the downloaded sanitized output were verified in that record. Clear/reset and clean-environment qualification remain unverified. Codex does not claim an independent graphical browser walkthrough. [CP5 Pull Request #1](https://github.com/KishoreNMproject/share-safe/pull/1) was merged into `main` with merge commit `b5ece1a`. A previously exposed local Windows account path remains in repository history and was intentionally preserved; see the Evidence Pack. The public [ShareSafe v1.0.0 release](https://github.com/KishoreNMproject/share-safe/releases/tag/v1.0.0) is available; Ship is complete for distribution with the disclosed limitations.

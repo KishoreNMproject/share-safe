@@ -413,3 +413,12 @@ No application tests or build were rerun because application code and dependenci
 ## Official GFG submission-material cross-check (2026-12-28)
 
 Read the official [Build with Codex page](https://www.geeksforgeeks.org/build-with-codex) and [Activation Guide PDF](https://media.geeksforgeeks.org/auth-dashboard-uploads/main.pdf). The page describes a five-checkpoint live workshop and says to submit the build. The activation guide's form illustration shows Name, Email, and a final activation-summary screenshot upload; its screenshot contents are OS/shell, tools and versions, test outcomes, and limitations/errors. This is evidence about the activation form only. The reviewed public materials do not expose a separate one-month project-submission form schema. The project handoff links are listed in this Evidence Pack's GFG submission handoff section. The actual GFG submission was not made by Codex; no confirmation is claimed.
+
+## Project-scoped Codex history recovery (2026-12-28)
+
+The supported `mcp__codex_app__list_projects` call surfaced a ShareSafe-labeled local workspace that did not match the requested E-drive checkout. A `mcp__codex_app__list_threads` query using that local project ID with `source=codex` returned that `projectId` is only supported for active ChatGPT history. A project-scoped `source=chatgpt` query for the same local project ID returned no records. No unfiltered history query was made to avoid retrieving unrelated chats. A repository-scoped `rg --files` search for transcript/session/conversation/JSONL files under `docs/evidence-pack` and `.agents` found none. Exact transcripts, thread IDs, per-message times, and usage metadata remain unavailable.
+
+Official public-source review: the GFG [Build with Codex page](https://www.geeksforgeeks.org/build-with-codex) describes a five-checkpoint workshop and says to submit the build. The [Activation Guide PDF](https://media.geeksforgeeks.org/auth-dashboard-uploads/main.pdf) illustrates Name, Email, and a final summary screenshot upload; screenshot contents are OS/shell, tools/versions, test outcomes, and limitations/errors. This does not establish the schema of a separate one-month project form.
+
+
+GitHub release API record: 1.0.0 was published at 2026-12-28T05:28:10Z (10:58:10 IST). This is the release publication timestamp, not a Codex session timestamp.
