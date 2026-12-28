@@ -69,3 +69,7 @@ These timestamps are Git commit metadata at recovery baseline 53ef9c4fa15b0e8c96
 | `18c5ab9` | `2026-12-28T10:57:27+05:30` | Finalize v1.0.0 release disclosures |
 | `702379f` | `2026-12-28T11:04:46+05:30` | Record ShareSafe v1.0.0 publication |
 | `53ef9c4` | `2026-12-28T11:12:46+05:30` | Finalize GFG submission handoff |
+
+## Current evidence-recovery task
+
+This supplemental evidence-pack task is represented by commit `c2aade3` at Git author timestamp `2026-12-28T11:34:28+05:30`. This remains commit metadata, not a chat timestamp or session ID. The exact current user prompt is visible in the active conversation but no durable transcript/thread export or per-turn usage metadata was exposed.

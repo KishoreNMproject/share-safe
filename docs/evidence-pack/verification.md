@@ -422,3 +422,5 @@ Official public-source review: the GFG [Build with Codex page](https://www.geeks
 
 
 GitHub release API record: 1.0.0 was published at 2026-12-28T05:28:10Z (10:58:10 IST). This is the release publication timestamp, not a Codex session timestamp.
+
+Final public link check: GitHub's public repository API reported `private=false` and `main` at commit `c2aade3e422e751cbe877014afdf4f7115886fab`. Public fetches of `AGENTS.md`, `FINAL-SUBMISSION-PACK.md`, and `session-index.md` succeeded. The v1.0.0 release API reported non-draft/non-prerelease status and both assets; the authoritative ZIP digest matched the verified release download. Local Git status after push was clean.
