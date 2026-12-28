@@ -169,3 +169,10 @@ Prompt descriptions below summarize requests as recorded in prior project histor
 - Scoped technical check: the retained package includes the recorded Logback EPL 1.0 notice and license text, Logback source archive, Jakarta Annotations 2.1.1 EPL 2.0 license and NOTICE, version-specific source JAR, and listed license texts/notices. No concrete missing redistribution material was identified. The combined executable's legal interpretation remains unresolved and disclosed.
 - Publication completed at https://github.com/KishoreNMproject/share-safe/releases/tag/v1.0.0. The existing tag was not moved. The public ZIP and matching sidecar were downloaded and verified against the authoritative CI SHA-256. No application code or dependencies changed.
 - Product validation remains separately documented. Clear/reset and clean-environment qualification remain unverified; symlink exclusion is unenforced. Model identifier and reasoning effort were not exposed.
+
+## GFG submission-readiness review (2026-12-28)
+
+- Prompt purpose: compare final repository evidence with public GFG Build with Codex materials, fix only evidence gaps, and prepare a truthful submission handoff.
+- Source check: official landing page and activation guide were read. The public activation guide visibly specifies Name, Email, and an activation-summary screenshot, whose contents are OS/shell, tools/versions, test outcomes, and limitations/errors. A distinct project submission form schema was not exposed, so no additional exact fields were inferred.
+- Evidence check: lifecycle names remain the owner-confirmed eight-stage sequence; the workshop recap PDF was not available in the repository. The five workshop checkpoints remain separate. Model identifiers and reasoning effort remain recorded as not exposed where that was the actual observation.
+- Outcome: release/repository/evidence links are grouped in `docs/evidence-pack/README.md`. The GFG form was not submitted by Codex.

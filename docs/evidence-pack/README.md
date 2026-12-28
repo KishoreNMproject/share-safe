@@ -1,6 +1,6 @@
 # ShareSafe Codex Evidence Pack
 
-**Status: complete for v1.0.0 delivery evidence, with disclosed limitations.** The public tagged release and matching checksum are verified; owner validation gaps remain explicitly recorded. The multi-format and folder implementation is committed as `7d45728` (`Expand scanning to text formats and folders`). The prior session recorded 39 Node tests, 31 JUnit tests, Maven package verification, and synthetic localhost smoke checks as passed; those remain historical summaries. A fresh run on 2026-12-04 is recorded in the [verification log](verification.md#fresh-verification-run-2026-12-04). Raw output from the earlier session was not retained. Sanitized verification outputs are committed; two raw Maven stderr captures remain local-only, untracked, and explicitly ignored. Codex has not performed a graphical browser walkthrough; the owner's product-validation report is kept separately in `docs/product-validation/`. Symlink exclusion is not enforced or verified. [CP5 Pull Request #1](https://github.com/KishoreNMproject/share-safe/pull/1) was merged into `main` as `b5ece1a`; lifecycle Ship and retained live-demo evidence remain incomplete.
+**Status: complete for v1.0.0 delivery evidence, with disclosed limitations.** The public tagged release and matching checksum are verified; owner validation gaps remain explicitly recorded. The multi-format and folder implementation is committed as `7d45728` (`Expand scanning to text formats and folders`). The prior session recorded 39 Node tests, 31 JUnit tests, Maven package verification, and synthetic localhost smoke checks as passed; those remain historical summaries. A fresh run on 2026-12-04 is recorded in the [verification log](verification.md#fresh-verification-run-2026-12-04). Raw output from the earlier session was not retained. Sanitized verification outputs are committed; two raw Maven stderr captures remain local-only, untracked, and explicitly ignored. Codex has not performed a graphical browser walkthrough; the owner's product-validation report is kept separately in `docs/product-validation/`. Symlink exclusion is not enforced or verified. [CP5 Pull Request #1](https://github.com/KishoreNMproject/share-safe/pull/1) was merged into `main` as `b5ece1a`; the v1.0.0 release and Ship evidence are now recorded below.
 
 ## Contents
 
@@ -31,7 +31,7 @@
 - The fresh 2026-12-04 automated and localhost verification is recorded in [verification.md](verification.md#fresh-verification-run-2026-12-04). Codex graphical-browser verification and independent symlink exclusion remain outstanding.
 - The tagged v1.0.0 release is public. Its authoritative CI ZIP and sidecar were downloaded from the release and verified against the recorded SHA-256. The remaining owner-validation gaps are listed below.
 - Implementation and its verification are recorded; release activities remain incomplete. Product-owner validation is maintained separately from this Codex Evidence Pack. Lifecycle stage Ship is not complete.
-- The 2026-12-10 Ship preparation is in progress. The package, action workflow, license inventory, and final test evidence are recorded in `verification.md`; public release and Ship completion remain owner-gated.
+- At the 2026-12-10 checkpoint, Ship preparation was in progress. The package, action workflow, license inventory, and test evidence are recorded in `verification.md`; publication was still owner-gated at that time.
 - Final release hardening is recorded in `verification.md`: license scope/notices and versioned source materials were added; local repeat builds match, but local and CI ZIP bytes differ in the executable JAR container. CI run `48539816179` succeeded on `24543a1`. At that checkpoint, no tag or public release had been created; qualified legal review remained outstanding.
 - The 2026-12-10 owner-selected license routes are recorded in `prompt-and-decisions.md` and `verification.md`: ShareSafe-authored work remains MIT, Logback distribution uses EPL 1.0, and Jakarta Annotations distribution uses EPL 2.0; upstream alternatives remain included. The regenerated local candidate's 67-entry package and checksum were verified. At that checkpoint, no tag or public release had been created; qualified legal review remained outstanding.
 - Recorded Ship status (2026-12-10): owner-approved annotated tag `v1.0.0` points to `845db1eebbd26541526ffd945c101264833c9d81`. Tag-triggered CI run [48554269550](https://github.com/KishoreNMproject/share-safe/actions/runs/48554269550) succeeded; its 67-entry ZIP and sidecar were downloaded and checked. See `verification.md`. Owner Java 21 clean-environment validation and release publication remain pending; qualified licensing questions, historical privacy disclosure, and the symlink limitation remain open.
@@ -48,3 +48,19 @@ At this pre-publication checkpoint, the release description was being prepared. 
 ## Final Ship evidence (2026-12-28)
 
 Public release [ShareSafe v1.0.0](https://github.com/KishoreNMproject/share-safe/releases/tag/v1.0.0) is published from the existing owner-approved tag. Both the Windows ZIP and SHA-256 sidecar are available as release assets; the downloaded ZIP matches `a5afd1a693a89ec811688e51078fc15558188ce2d1185f0de8912bfccd0a1186`. The release is the GFG runnable-deliverable route. Lifecycle Ship is complete for the public distribution step. This does not erase the separately recorded limitations: qualified legal review was not performed, Clear/reset and a clean-environment run remain unverified, symlink exclusion is unenforced, and cross-environment byte equality is unresolved. Product validation remains separate from Codex evidence.
+
+## GFG submission handoff (2026-12-28)
+
+The public [GFG Build with Codex page](https://www.geeksforgeeks.org/build-with-codex) describes the live workshop as five checkpoints and says participants submit their build. The [official activation guide PDF](https://media.geeksforgeeks.org/auth-dashboard-uploads/main.pdf) illustrates an activation form with Name, Email, and an uploaded final summary screenshot. It says the screenshot should show OS/shell, tools and versions, test outcomes, and limitations/errors. Those instructions describe the activation form. The reviewed public material does not expose a separate one-month project-submission form schema; no additional exact field names are inferred.
+
+Project links to enter wherever the actual project form requests them:
+
+- Repository: https://github.com/KishoreNMproject/share-safe
+- Contributor instructions: https://github.com/KishoreNMproject/share-safe/blob/main/AGENTS.md
+- Public runnable release: https://github.com/KishoreNMproject/share-safe/releases/tag/v1.0.0
+- Evidence Pack: https://github.com/KishoreNMproject/share-safe/tree/main/docs/evidence-pack
+- Lifecycle ledger: https://github.com/KishoreNMproject/share-safe/blob/main/docs/evidence-pack/lifecycle-ledger.md
+- CP5 Pull Request: https://github.com/KishoreNMproject/share-safe/pull/1
+- Tagged CI evidence: https://github.com/KishoreNMproject/share-safe/actions/runs/48554269550
+
+Submission status: the repository, evidence, and release are published. The GFG form itself has not been submitted or confirmed by Codex.
