@@ -1,4 +1,4 @@
-# ShareSafe v1.0.0 — GitHub Release draft
+# ShareSafe v1.0.0
 
 ShareSafe is a local-first Windows application for inspecting supported text files, reviewing likely sensitive findings, and downloading separate copies with selected findings redacted.
 
@@ -27,6 +27,6 @@ Detection is heuristic and can miss sensitive values or flag ordinary text. Revi
 
 ShareSafe-authored code is MIT-licensed. Bundled third-party components retain their respective licenses and notices. The package includes the selected Logback EPL 1.0 and Jakarta Annotations EPL 2.0 materials and source availability information. Questions about the combined executable and license obligations remain for qualified legal review. No legal certification is claimed.
 
-## Publication gate
+## Licensing disclosure
 
-This is a prepared draft. Do not publish it until the owner confirms the outstanding licensing questions have been addressed and separately authorizes publication. No GitHub Release is currently claimed by this draft.
+The owner authorized publication based on the documented technical package review, which found the stated license texts, notices, and source materials included and no concrete missing redistribution material. Qualified legal review has not been performed. Legal interpretation of the combined executable and applicable third-party terms remains unresolved. This release is not legal advice or a compliance certification.
