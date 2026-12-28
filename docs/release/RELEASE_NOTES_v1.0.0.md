@@ -1,4 +1,4 @@
-# ShareSafe v1.0.0 release candidate notes
+# ShareSafe v1.0.0 release notes
 
 ShareSafe is a local-first Windows application for inspecting supported text
 files, reviewing likely sensitive findings, and downloading separate copies
@@ -22,7 +22,9 @@ removal of all sensitive values. Symlink exclusion is not enforced. See
 documentation. The Git history retains the previously disclosed local account
 path exposure; history was preserved and not rewritten.
 
-This is a release candidate. No GitHub Release has been published. The ZIP
+The public v1.0.0 release is available at [GitHub Releases](https://github.com/KishoreNMproject/share-safe/releases/tag/v1.0.0). The authoritative tagged CI ZIP and matching SHA-256 sidecar are attached there.
+
+The ZIP
 includes Logback 1.5.20's upstream license notice, complete EPL 1.0 and LGPL
 2.1 texts, an EPL 1.0 redistribution notice, and a SHA-pinned archive of its
 source tree. It also includes Jakarta Annotations API 2.1.1's EPL 2.0 and

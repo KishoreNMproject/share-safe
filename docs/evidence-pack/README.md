@@ -1,6 +1,6 @@
 # ShareSafe Codex Evidence Pack
 
-**Status: incomplete.** Ship preparation is documented, but no GitHub Release has been published and final Ship evidence is not complete. The multi-format and folder implementation is committed as `7d45728` (`Expand scanning to text formats and folders`). The prior session recorded 39 Node tests, 31 JUnit tests, Maven package verification, and synthetic localhost smoke checks as passed; those remain historical summaries. A fresh run on 2026-12-04 is recorded in the [verification log](verification.md#fresh-verification-run-2026-12-04). Raw output from the earlier session was not retained. Sanitized verification outputs are committed; two raw Maven stderr captures remain local-only, untracked, and explicitly ignored. Codex has not performed a graphical browser walkthrough; the owner's product-validation report is kept separately in `docs/product-validation/`. Symlink exclusion is not enforced or verified. [CP5 Pull Request #1](https://github.com/KishoreNMproject/share-safe/pull/1) was merged into `main` as `b5ece1a`; lifecycle Ship and retained live-demo evidence remain incomplete.
+**Status: complete for v1.0.0 delivery evidence, with disclosed limitations.** The public tagged release and matching checksum are verified; owner validation gaps remain explicitly recorded. The multi-format and folder implementation is committed as `7d45728` (`Expand scanning to text formats and folders`). The prior session recorded 39 Node tests, 31 JUnit tests, Maven package verification, and synthetic localhost smoke checks as passed; those remain historical summaries. A fresh run on 2026-12-04 is recorded in the [verification log](verification.md#fresh-verification-run-2026-12-04). Raw output from the earlier session was not retained. Sanitized verification outputs are committed; two raw Maven stderr captures remain local-only, untracked, and explicitly ignored. Codex has not performed a graphical browser walkthrough; the owner's product-validation report is kept separately in `docs/product-validation/`. Symlink exclusion is not enforced or verified. [CP5 Pull Request #1](https://github.com/KishoreNMproject/share-safe/pull/1) was merged into `main` as `b5ece1a`; lifecycle Ship and retained live-demo evidence remain incomplete.
 
 ## Contents
 
@@ -14,7 +14,7 @@
 - [Multi-format/folder Explain checkpoint](multi-format-folder-explain.md) — format strategy, batch boundaries, limits, and symlink limitation.
 - [Local TXT scanning API](../txt-scanning.md) — implemented request/response contract and current limitations.
 - [Project README](../../README.md) — setup, browser workflow, API, and current status for new developers.
-- [Release notes and package materials](../release/RELEASE_NOTES_v1.0.0.md) — versioned candidate notes, installation, limitations, and third-party notices.
+- [Public v1.0.0 release notes](../release/RELEASE_NOTES_v1.0.0.md) and [GitHub release description](../release/GITHUB_RELEASE_v1.0.0.md), plus installation, limitations, and third-party notices.
 
 ## Current State
 
@@ -29,7 +29,7 @@
 - CP3 Test: completed and locally committed; its nine new contract tests were initially red because the endpoint did not exist.
 - CP4 Fix: endpoint and documented detection rules implemented; focused/full tests (16/16 and 20/20), offline package build, and localhost smoke check passed.
 - The fresh 2026-12-04 automated and localhost verification is recorded in [verification.md](verification.md#fresh-verification-run-2026-12-04). Codex graphical-browser verification and independent symlink exclusion remain outstanding.
-- Final public release evidence: **not available yet**. The tagged CI artifact is retained locally and verified by checksum; publication remains owner-gated. A versioned candidate ZIP has been generated and locally smoke-tested; the public release gate and final demo evidence remain outstanding.
+- The tagged v1.0.0 release is public. Its authoritative CI ZIP and sidecar were downloaded from the release and verified against the recorded SHA-256. The remaining owner-validation gaps are listed below.
 - Implementation and its verification are recorded; release activities remain incomplete. Product-owner validation is maintained separately from this Codex Evidence Pack. Lifecycle stage Ship is not complete.
 - The 2026-12-10 Ship preparation is in progress. The package, action workflow, license inventory, and final test evidence are recorded in `verification.md`; public release and Ship completion remain owner-gated.
 - Final release hardening is recorded in `verification.md`: license scope/notices and versioned source materials were added; local repeat builds match, but local and CI ZIP bytes differ in the executable JAR container. CI run `48539816179` succeeded on `24543a1`. At that checkpoint, no tag or public release had been created; qualified legal review remained outstanding.
@@ -41,6 +41,10 @@ Codex did not perform a graphical browser walkthrough in this environment. The a
 Update this pack at each checkpoint. Keep planned work, observed work, and completed evidence distinct.
 
 
-## Release preparation update (2026-12-28)
+## Pre-publication release preparation check (2026-12-28)
 
-A release description draft is in [GITHUB_RELEASE_v1.0.0.md](../release/GITHUB_RELEASE_v1.0.0.md). This session verified the local tag resolution and retained ZIP checksum, the initial GitHub lookup failed at DNS, then the documentation commit was pushed successfully and remote `main` was confirmed at `533014a25c63755c6f373d6a50f7d682410ebc4c`. A read-only release lookup returned not found; later GitHub API requests for repository visibility and the old run failed to connect. The successful tag-triggered CI run and prior artifact-content verification remain recorded evidence, not fresh CI observations. Owner-reported graphical validation remains in docs/product-validation/; Clear/reset was reported unverified, and the machine was not established as a clean environment. Historical privacy exposure and unenforced symlink exclusion remain disclosed. Qualified legal review is still unresolved. Ship remains in progress, not complete.
+At this pre-publication checkpoint, the release description was being prepared. The initial GitHub lookup failed at DNS; a later documentation push succeeded and remote `main` was confirmed. The read-only release lookup returned not found. This state was superseded by the final publication evidence below. Earlier tag-triggered CI success remains recorded evidence and was not rerun here. Product validation remains separately documented; Clear/reset and clean-environment qualification remain unverified, historical privacy exposure remains disclosed, and symlink exclusion remains unenforced.
+
+## Final Ship evidence (2026-12-28)
+
+Public release [ShareSafe v1.0.0](https://github.com/KishoreNMproject/share-safe/releases/tag/v1.0.0) is published from the existing owner-approved tag. Both the Windows ZIP and SHA-256 sidecar are available as release assets; the downloaded ZIP matches `a5afd1a693a89ec811688e51078fc15558188ce2d1185f0de8912bfccd0a1186`. The release is the GFG runnable-deliverable route. Lifecycle Ship is complete for the public distribution step. This does not erase the separately recorded limitations: qualified legal review was not performed, Clear/reset and a clean-environment run remain unverified, symlink exclusion is unenforced, and cross-environment byte equality is unresolved. Product validation remains separate from Codex evidence.

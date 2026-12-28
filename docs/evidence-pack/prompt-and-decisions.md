@@ -162,3 +162,10 @@ Prompt descriptions below summarize requests as recorded in prior project histor
 - Agent actions: verified local HEAD, clean status, tag target, local artifact checksum and archive listing; drafted `docs/release/GITHUB_RELEASE_v1.0.0.md`; updated current-status records. The first GitHub lookup failed at DNS; a later normal push succeeded and remote `main` matched the new commit. A release lookup returned not found; subsequent GitHub API read calls failed to connect. No build occurred and no release was published.
 - Decision still needed: qualified legal review must address the documented combined-executable and third-party license questions before the owner authorizes publication. This record is not legal advice or a compliance certification.
 - Model identifier and reasoning effort were not exposed.
+
+## Conditional v1.0.0 publication authorization and outcome (2026-12-28)
+
+- Owner stated that qualified legal review had not been performed and that the project remains MIT with third-party components under their respective open-source licenses. The owner authorized publication if the documented technical review identified no concrete unmet redistribution obligation, while explicitly disclaiming legal advice or certification.
+- Scoped technical check: the retained package includes the recorded Logback EPL 1.0 notice and license text, Logback source archive, Jakarta Annotations 2.1.1 EPL 2.0 license and NOTICE, version-specific source JAR, and listed license texts/notices. No concrete missing redistribution material was identified. The combined executable's legal interpretation remains unresolved and disclosed.
+- Publication completed at https://github.com/KishoreNMproject/share-safe/releases/tag/v1.0.0. The existing tag was not moved. The public ZIP and matching sidecar were downloaded and verified against the authoritative CI SHA-256. No application code or dependencies changed.
+- Product validation remains separately documented. Clear/reset and clean-environment qualification remain unverified; symlink exclusion is unenforced. Model identifier and reasoning effort were not exposed.

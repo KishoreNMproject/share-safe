@@ -2,7 +2,7 @@
 
 **Inspect. Sanitize. Share with confidence.**
 
-ShareSafe is a local-first Windows application for inspecting supported text files, reviewing likely sensitive values, and downloading separate copies with only selected findings redacted. This is v1.0.0 release preparation; deterministic detection can miss sensitive information and does not certify a file as safe to share. A public GitHub Release has not been published.
+ShareSafe is a local-first Windows application for inspecting supported text files, reviewing likely sensitive values, and downloading separate copies with only selected findings redacted. The public [ShareSafe v1.0.0 Windows release](https://github.com/KishoreNMproject/share-safe/releases/tag/v1.0.0) is available. Detection is heuristic and cannot certify a file as safe to share.
 
 ## Current features
 
@@ -55,7 +55,7 @@ From PowerShell at the repository root, run:
 .\scripts\package-release.ps1
 ```
 
-The script runs dependency-free Node tests and documentation/syntax checks, runs `mvn clean verify`, checks the resolved runtime JAR inventory against the third-party notice, downloads SHA-pinned Logback and Jakarta Annotations source materials, and creates `target\release-candidate\ShareSafe-1.0.0-windows.zip` with a `.sha256` sidecar. Maven and ZIP entry timestamps are fixed and text checkout line endings are normalized to improve reproducibility. It downloads no scanned user files or new application dependencies. The directory is ignored by Git. This is a candidate artifact, not a published release. See [release notes](docs/release/RELEASE_NOTES_v1.0.0.md), [installation instructions](docs/release/INSTALL.txt), [limitations](docs/release/LIMITATIONS.txt), and [third-party notices](docs/release/THIRD-PARTY-NOTICES.txt).
+The script runs dependency-free Node tests and documentation/syntax checks, runs `mvn clean verify`, checks the resolved runtime JAR inventory against the third-party notice, downloads SHA-pinned Logback and Jakarta Annotations source materials, and creates `target\release-candidate\ShareSafe-1.0.0-windows.zip` with a `.sha256` sidecar. Maven and ZIP entry timestamps are fixed and text checkout line endings are normalized to improve reproducibility. It downloads no scanned user files or new application dependencies. The directory is ignored by Git. This is a candidate artifact, not a published release. See the [public release](https://github.com/KishoreNMproject/share-safe/releases/tag/v1.0.0), [release notes](docs/release/RELEASE_NOTES_v1.0.0.md), [installation instructions](docs/release/INSTALL.txt), [limitations](docs/release/LIMITATIONS.txt), and [third-party notices](docs/release/THIRD-PARTY-NOTICES.txt).
 
 ## Use the browser workflow
 

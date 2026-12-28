@@ -11,7 +11,7 @@ The owner-confirmed lifecycle names and order are from the GFG x OpenAI workshop
 | 5 | Test | CP3's 9 tests, CP4 API tests, and scan regressions cover the API. Node tests exercise the workflow and app.js event flow. Current review results: 25 Node tests, 22 JUnit tests; clean offline package passed after granting local cache access. | Complete for current implementation; exact commands and a failed sandbox attempt are in `verification.md`. |
 | 6 | Debug | Historical CP4 email-rule backtracking issue was fixed. Browser workflow review corrected loading-state timing and preserved line breaks inside selected multiline spans. Release review fixed duplicate finding ID acceptance, stale scan results after reset/file replacement, same-file reselection, and reset being disabled during scans. | Focused and full test suites pass. |
 | 7 | Review | Rechecked browser state, finding validation, UTF-16 redaction, overlap handling, DOM text rendering, privacy boundaries, localhost runtime, documentation, and accessibility/responsive source. Added a reproducible synthetic manual demo procedure. | Complete for the current tree. A real graphical walkthrough was not available; no visual browser evidence is claimed. |
-| 8 | Ship | On 2026-12-10, owner-approved annotated tag `v1.0.0` was pushed at `845db1e`; tag-triggered candidate CI succeeded and its artifact/checksum were downloaded and verified. Public release and owner clean-environment runtime validation remain outstanding. | In progress; not complete. |
+| 8 | Ship | The owner-approved `v1.0.0` tag triggered successful CI. On 2026-12-28 the public release and both assets were published; the public ZIP was downloaded and its SHA-256 verified against the authoritative CI digest. | Complete for public distribution. Clean-environment validation and Clear/reset remain disclosed as unverified. |
 
 ## Workshop checkpoints (separate from lifecycle stages)
 
@@ -23,7 +23,7 @@ The owner-confirmed lifecycle names and order are from the GFG x OpenAI workshop
 | CP4 Fix | Complete | Endpoint, validation, five detection rules, 7 additional tests, docs, offline test/package verification, and localhost smoke check; no redaction. |
 | CP5 Pull Request | Complete | PR #1 was merged into `main`; see the CP5 review/merge evidence below. |
 
-The lifecycle stage **Review** is distinct from CP5. Review is complete for the current browser workflow; CP5 Pull Request #1 is complete and merged. Ship remains in progress and is not complete.
+The lifecycle stage **Review** is distinct from CP5. Review is complete for the current browser workflow; CP5 Pull Request #1 is complete and merged. Ship completed the public distribution step on 2026-12-28; recorded validation limitations remain.
 
 ## Project evidence
 
@@ -87,3 +87,7 @@ The owner requested a public downloadable Windows release as the runnable-delive
 The owner-reported product validation remains separate in `docs/product-validation/assisted-release-validation-2026-12-10.md`. It records original-file hash comparisons and sanitized output verification as passing, while Clear/reset remains unverified. The development PC was not established as a clean Windows environment. Symlink exclusion is not enforced. The workshop PDF `Day One on a Legacy Codebase.pdf` was not found locally; lifecycle names remain owner-confirmed, not independently verified against that PDF.
 
 Follow-up observation for this preparation session: after an initial DNS lookup failure, normal `git push origin main` succeeded and `git ls-remote origin refs/heads/main` confirmed `533014a25c63755c6f373d6a50f7d682410ebc4c`. A read-only `gh release view v1.0.0` returned “release not found.” Later GitHub API queries for repository visibility and the historical run could not connect. No GitHub Release is published based on the available check.
+
+### Public v1.0.0 release (2026-12-28)
+
+The owner conditionally authorized publication after the scoped technical review found no concrete missing license text, notice, or source material in the verified package. Qualified legal review was not performed; no legal advice or certification is claimed. The public [v1.0.0 release](https://github.com/KishoreNMproject/share-safe/releases/tag/v1.0.0) was created from the existing annotated tag. GitHub reported both assets uploaded. The ZIP was downloaded from the release and independently hashed to `a5afd1a693a89ec811688e51078fc15558188ce2d1185f0de8912bfccd0a1186`, matching the sidecar and authoritative CI artifact. Owner-reported product validation stays in `docs/product-validation/`; Clear/reset and clean-environment qualification remain unverified. Symlink exclusion is unenforced. The workshop recap PDF is not present, so the exact stage names remain owner-confirmed.
