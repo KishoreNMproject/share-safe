@@ -381,3 +381,17 @@ This verifies the selected-route wording and release package materials; it is no
 | PowerShell `Get-FileHash`; inspect with .NET `ZipArchive`; compare packaged notice with tagged checkout | CI ZIP SHA-256 `a5afd1a693a89ec811688e51078fc15558188ce2d1185f0de8912bfccd0a1186` matched the downloaded sidecar and CI log. 67 entries; runnable JAR/launcher/instructions, license texts and notices, both source archives, and the conditional upstream license alternatives were present. Packaged third-party notice matched the tagged source. |
 
 Artifact path (ignored local download): `target/tagged-v1.0.0/ShareSafe-v1.0.0-release-candidate/ShareSafe-1.0.0-windows.zip`; sidecar is the same path plus `.sha256`. CI artifact is authoritative; no cross-environment byte-equality claim is made. The Java 21 clean-environment browser workflow in `release-demo.md` is pending owner execution. It is separate from the owner's earlier reported walkthrough in `docs/product-validation/`. No GitHub Release was published. Qualified licensing review remains outstanding; historical privacy exposure and unenforced symlink limitation remain disclosed. Ship is not complete. Model identifier and reasoning effort were not exposed.
+
+## Release preparation check (2026-12-28)
+
+Purpose: recover the current tagged release state, verify the retained authoritative artifact, and prepare publication documentation without publishing or rebuilding.
+
+| Check | Actual result |
+| --- | --- |
+| `git status --short --branch` and `git rev-parse HEAD` | Clean local `main`; HEAD `5780c5f9396d2fa5346a5fc249df034db51d6b68`. |
+| `git rev-parse 'v1.0.0^{commit}'` | Tag resolves locally to `845db1eebbd26541526ffd945c101264833c9d81`. |
+| `git ls-remote origin refs/heads/main` | Could not resolve `github.com`; remote `main` was not verified in this session. No claim of remote connectivity. |
+| `Get-FileHash target/tagged-v1.0.0/ShareSafe-v1.0.0-release-candidate/ShareSafe-1.0.0-windows.zip -Algorithm SHA256` | PASS. Local ZIP is 20,640,593 bytes and SHA-256 is `a5afd1a693a89ec811688e51078fc15558188ce2d1185f0de8912bfccd0a1186`, matching its `.sha256` sidecar. |
+| `tar -tf ...ShareSafe-1.0.0-windows.zip` | PASS. Archive listing returned 67 entries; sampled entries include `ShareSafe-1.0.0.jar`, `INSTALL.txt`, `LIMITATIONS.txt`, and third-party license materials. Full content verification remains the previously recorded CI-artifact check, not a new clean extraction test. |
+
+No application tests, package build, runtime launch, or browser workflow were repeated. Existing successful CI and prior owner product validation remain recorded separately. Remote publication state was not queried because DNS resolution failed. Model identifier and reasoning effort were not exposed. The release description draft is `docs/release/GITHUB_RELEASE_v1.0.0.md`. The Evidence Pack remains incomplete and lifecycle Ship remains in progress pending qualified licensing review, an explicit publication decision, actual publication, and final evidence.

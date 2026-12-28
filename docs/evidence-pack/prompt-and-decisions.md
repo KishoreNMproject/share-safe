@@ -154,3 +154,11 @@ Prompt descriptions below summarize requests as recorded in prior project histor
 - Prompt purpose: after confirming a clean `main` at `845db1eebbd26541526ffd945c101264833c9d81`, Maven version 1.0.0, release materials, and no existing local/remote tag, request explicit owner authorization to create and push the annotated release tag.
 - Owner approved the exact tag/commit. The tag-triggered CI candidate workflow was then monitored and its artifact downloaded for integrity and contents verification. No GitHub Release was published; publication remains a separate owner approval gate. The selected-license disclosure, historical privacy exposure, and symlink limitation remain documented.
 - Model identifier and reasoning effort were not exposed in this session.
+
+## Release preparation and Evidence Pack reconciliation (2026-12-28)
+
+- Prompt purpose: recover ShareSafe from the last confirmed commit, verify the retained tagged artifact, prepare public release notes and installation direction, reconcile actual evidence, and identify publication blockers. Scope expressly prohibited feature work, tag movement, and publication without a separate owner approval.
+- Owner direction: the public downloadable Windows release is the GFG runnable-deliverable route. Preserve the local-first design, existing tag, historical privacy disclosure, and symlink limitation. Owner previously selected MIT for ShareSafe-authored code, Logback EPL 1.0, and Jakarta Annotations EPL 2.0; third-party components retain their respective terms.
+- Agent actions: verified local HEAD, clean status, tag target, local artifact checksum and archive listing; drafted `docs/release/GITHUB_RELEASE_v1.0.0.md`; updated current-status records. GitHub remote lookup failed at DNS resolution. No publication or build occurred.
+- Decision still needed: qualified legal review must address the documented combined-executable and third-party license questions before the owner authorizes publication. This record is not legal advice or a compliance certification.
+- Model identifier and reasoning effort were not exposed.

@@ -79,3 +79,9 @@ Ship remains **in progress and incomplete** until the owner/legal review resolve
 ### Final release hardening follow-up (2026-12-10)
 
 This follow-up improves the release materials and build repeatability. CI produced a successful candidate for implementation commit `24543a1`; local and CI ZIP bytes are not identical because the executable JAR archive bytes differ despite matching expanded entries. It does not complete Ship: qualified legal review and the owner-approved public release gate remain pending. No v1.0.0 tag or GitHub Release is created in this work.
+
+## Ship preparation update (2026-12-28)
+
+The owner requested a public downloadable Windows release as the runnable-deliverable route. The tagged artifact is already retained locally. This session observed that local `main` is clean at `5780c5f9396d2fa5346a5fc249df034db51d6b68`, tag `v1.0.0` resolves to `845db1eebbd26541526ffd945c101264833c9d81`, and the local ZIP hash matches the recorded CI checksum. A live GitHub connectivity check failed at DNS resolution, so remote branch state and any publication state were not freshly observed. The release draft and owner gate are documented separately. Ship remains in progress; no release or final Ship completion is claimed.
+
+The owner-reported product validation remains separate in `docs/product-validation/assisted-release-validation-2026-12-10.md`. It records original-file hash comparisons and sanitized output verification as passing, while Clear/reset remains unverified. The development PC was not established as a clean Windows environment. Symlink exclusion is not enforced. The workshop PDF `Day One on a Legacy Codebase.pdf` was not found locally; lifecycle names remain owner-confirmed, not independently verified against that PDF.
